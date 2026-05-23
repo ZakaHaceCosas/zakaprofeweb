@@ -3,3 +3,4 @@ asi:Sistemas Operativos Mono-puestos
 title:Calculadora de permisos Linux
 body:Calcula permisos de Linux, que siguen el estándar POSIX.
 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" fill="none" viewBox="0 0 140 140"><path fill="currentColor" d="M59.62 103.002c0 16.463-13.346 29.81-29.81 29.81S0 119.465 0 103.002s13.347-29.81 29.81-29.81 29.81 13.346 29.81 29.81m-47.696 0c0 9.878 8.008 17.886 17.886 17.886s17.887-8.008 17.887-17.886-8.008-17.886-17.887-17.886c-9.878 0-17.886 8.007-17.886 17.886"/><path fill="currentColor" d="M40.74 79.154 111.005 8.89l10.54 10.54L51.28 89.693z"/><path fill="currentColor" d="m101.355 18.539 10.54-10.54L140 36.106l-10.54 10.54zM85.456 34.438l10.54-10.54L124.1 52.004l-10.54 10.54zm-15.899 15.9 10.54-10.54 28.105 28.106-10.54 10.54z"/></svg>

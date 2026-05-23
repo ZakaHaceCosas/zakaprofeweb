@@ -26,7 +26,7 @@
     } = $props();
 
     const onchange = $derived(
-        param.onchange == "none" ? undefined : async () => await calculate(param.onchange == "calc")
+        param.onchange == "none" ? () => {} : async () => await calculate(param.onchange == "calc")
     );
     const onkeydown = $derived(
         paramList && i
@@ -85,7 +85,8 @@
 </script>
 
 {#if !param.list}
-    <Field {param} {onchange} {onkeydown} {values} />
+    <!-- eslint-disable-next-line @typescript-eslint/no-explicit-any -->
+    <Field param={param as any} {onchange} {onkeydown} {values} />
 {:else if param.list.pairs}
     <p class="opacity-75"><b>{param.title}</b></p>
     <div class="flex w-full gap-2 {config?.direction == 'hor' ? 'flex-row' : 'flex-col'}">

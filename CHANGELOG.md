@@ -6,14 +6,10 @@
 
 **Actualizaciones visibles para el usuario**
 
-<!-- ### Mejoras significativas
-
-- [Esencial/Player] Añadido un reproductor interactivo. [Más información sobre esto aquí](tengo que hacer un blog o algo). -->
-
 ### Nuevos applets
 
-- [ZPW/PROFE] Añadido un applet de estadística, recibe tablas de datos (unidimensionales o bidimensionales) y genera un estudio completo + algún gráfico.
-- [ZPW/TEKA] Añadido un applet para trabajar con permisos de Linux.
+- [ZPW/PROFE] [Applets] Añadido un applet de estadística, recibe tablas de datos (unidimensionales o bidimensionales) y genera un estudio completo + algún gráfico.
+- [ZPW/TEKA] [Applets] Añadido un applet para trabajar con permisos de Linux.
 
 ### Correcciones y cambios menores
 

@@ -11,6 +11,7 @@
     import Textarea from "../Textarea.svelte";
     import Checkbox from "../Checkbox.svelte";
 
+    // eslint-disable-next-line svelte/no-unused-props
     const props: {
         values: ParameterValueObject;
     } & (

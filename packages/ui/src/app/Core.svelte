@@ -38,6 +38,7 @@
         channel: "profe" | "teka";
         result: Snippet;
         /** importa esto de `$app/navigation` y pásaselo a `Core`, le hace falta para aplicar URLParams sin que SvelteKit le pegue */
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         replaceState: (url: string, state: any) => void;
     } = $props();
 
@@ -56,21 +57,19 @@
         if (!dependencies.every(Boolean)) return null;
         return finalParam;
     };
-    const params: OutputParams = $derived(
+    const params = $derived(
         _params
-            .map((v: Parameter | [ParameterGroupConfig, Parameter, ...Parameter[]]) =>
-                Array.isArray(v)
-                    ? {
-                          config: v[0],
-                          fields: v
-                              .slice(1)
-                              .map(paramCallback)
-                              .filter((p) => p != null),
-                      }
-                    : paramCallback(v)
-            )
+            .map((v: Parameter | [ParameterGroupConfig, Parameter, ...Parameter[]]) => {
+                if (Array.isArray(v)) {
+                    const _fields = v.slice(1) as Parameter[];
+                    return {
+                        config: v[0],
+                        fields: _fields.map(paramCallback).filter((p) => p != null),
+                    };
+                } else return paramCallback(v);
+            })
             .filter((p) => p != null && (!("fields" in p) || p.fields.length > 0))
-    );
+    ) as OutputParams;
 
     onMount(async () => {
         if (!window.location.search) {
@@ -79,7 +78,7 @@
         }
 
         const URLParams = new URLSearchParams(window.location.search);
-        const flatParams = _params.flat().slice(1);
+        const flatParams = _params.flat().filter((v) => !("direction" in v)) as Parameter[];
         const updates: ParameterValueObject = {};
         flatParams.forEach((p: Parameter) => {
             const val = URLParams.get(p.key);
@@ -89,8 +88,7 @@
         values = { ...values, ...updates };
 
         if (
-            _params
-                .flat()
+            (_params.flat().filter((v) => !("direction" in v)) as Parameter[])
                 .filter((v: Parameter) => v.req)
                 .every((v: Parameter) => values[v.key] !== undefined)
         ) {
@@ -125,6 +123,7 @@
 
     function genURL(abs: boolean = true): string {
         return `${abs ? `https://${channel}.zhc.es/apps/` : ""}${applet}?${Object.entries(values)
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
             .filter(([_, v]) => v !== undefined && v !== "")
             .map(
                 ([k, v]) =>

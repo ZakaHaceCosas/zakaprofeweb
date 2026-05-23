@@ -33,15 +33,12 @@
 <!--#CHG-->
 <h2>4.1.0 (En desarrollo)</h2>
 <p><strong>Actualizaciones visibles para el usuario</strong></p>
-<!-- ### Mejoras significativas
-
-- [Esencial/Player] Añadido un reproductor interactivo. [Más información sobre esto aquí](tengo que hacer un blog o algo). -->
 <br />
 <h3>Nuevos applets</h3>
 <br />
 <ul>
     <li>
-        Añadido un applet de estadística, recibe tablas de datos (unidimensionales o
+        [Applets] Añadido un applet de estadística, recibe tablas de datos (unidimensionales o
         bidimensionales) y genera un estudio completo + algún gráfico.
     </li>
 </ul>

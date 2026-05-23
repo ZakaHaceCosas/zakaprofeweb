@@ -195,9 +195,10 @@ Procura usar etiquetas apropiadas para indicar a qué pertenece cada cambio:
 > [!NOTE]
 > Son estas:
 >
-> [General]
-> [Esencial/(Buscador | Reportes | Inicio)]
-> [Applets/{Nombre del applet en PascalCase}]
-> [Ingeniería]
-> [Diseño]
-> [Otros]
+> - `[General]` (para cambios al sitio en general)
+> - `[Esencial/(Buscador | Reportes | Inicio)]` (para cambios a cada una de esas cosas, p.ej. `[Esencial/Buscador]`)
+> - `[Applets]` (para nuevos applets)
+> - `[Applets/{Nombre del applet en PascalCase}]` (para cambios/mejoras a applets existentes)
+> - `[Ingeniería]` (para mejoras de estabilidad, rendimiento y cosas así)
+> - `[Diseño]` (para mejoras a la apariencia)
+> - `[Otros]` (para cosas varias)
