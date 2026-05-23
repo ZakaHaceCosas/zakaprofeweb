@@ -5,6 +5,7 @@
     import type { IVideo } from "@zpw/types/types";
     import { ZP_SUBJECTS, ZT_SUBJECTS, ZP_COURSES, ZT_COURSES } from "@zpw/types/types";
     import { normalize, pluralOrNot, similarity } from "@zhc.js/string-utils";
+    import Dialog from "../Dialog.svelte";
 
     type SIVideo = IVideo & { similarity: number };
     let search = $state("");
@@ -142,12 +143,30 @@
                         </div>
                         <div class="flex flex-row gap-1">
                             <Button
+                                href={`https://www.youtube.com/watch?v=${v.id}`}
+                                title="Redirigir a YouTube para ver este video."
+                                tail="h-auto mt-auto flex-1"
+                            >
+                                Ver en YouTube &gt;
+                            </Button>
+                            <Button
+                                onclick={() =>
+                                    (
+                                        document.getElementById("soon-modal") as HTMLDialogElement
+                                    ).showModal()}
+                                title="Ver este video aquí (recomendado)."
+                                tail="h-auto mt-auto flex-1 opacity-50"
+                            >
+                                Ver aquí y aprender &gt;
+                            </Button>
+                            <!--
+                            <Button
                                 href={`/player?v=${v.id}`}
                                 title="Ver este video ahora"
                                 tail="h-auto mt-auto flex-1"
                             >
                                 Ver aquí y aprender &gt;
-                            </Button>
+                            </Button>-->
                         </div>
                         <p class="text-sm opacity-50">
                             <b>{v.seen}</b> vistas, <b>{v.likes}</b>
@@ -171,6 +190,16 @@
             ser bajo. 100 visitas y solo 15 «me gustas» no significan que a las otras 85 personas no les
             haya gustado el video, no suele ser así.
         </p>
+        <Dialog id="soon-modal" title="¡Pronto disponible!" buttonLabel="¡Guay!">
+            <p class=" leading-relaxed">
+                El reproductor de <b>video interactivo</b> será una nueva función de este sitio; te
+                dejará <b>ver cada video con anotaciones y ejercicios prácticos</b>
+                para
+                <strong>ayudarte a practicar con la explicación y afianzar conocimientos</strong>.
+                <br /><br />Todavía está en desarrollo y aún le queda. Actualizaré esta página
+                cuando puedas probarlo.
+            </p>
+        </Dialog>
     {:else}
         <p>
             Ningún resultado para la búsqueda. Prueba a escribirlo de otra forma o cambiar/quitar
