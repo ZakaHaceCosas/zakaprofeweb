@@ -163,7 +163,7 @@
         autorización expresa.
     </p>
     <p class="md:flex-2 md:text-end">
-        <b>ZakaProfe WEB v4.1.0 (En desarrollo)</b> ·
+        <b>ZakaProfe WEB v4.1.0 (23/05/2026)</b> ·
         <a href="/changelog" class="underline">¿Qué hay de nuevo en esta versión?</a>
         ·
         <a

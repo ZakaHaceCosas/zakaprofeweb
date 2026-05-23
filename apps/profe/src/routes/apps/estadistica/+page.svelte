@@ -207,6 +207,7 @@
         desc: [
             "Calculadora completa para estudios estadísticos unidimensionales o bidimensionales.",
             "Una calculadora que, recibiendo datos de un estudio estadístico, genera todas las tablas, parámetros y gráficas que pudieras necesitar.",
+            "Aún está en progreso - funciona perfectamente, pero la generación de gráficos solo se usa en estudios unidimensionales y solo genera un gráfico. Iré añadiendo más.",
         ],
         calc: "Analizar",
         calcLite: "Computar los datos proveídos y hacer todo el trabajo.",

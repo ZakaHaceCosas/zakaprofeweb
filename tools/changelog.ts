@@ -20,12 +20,12 @@ async function main(app: "profe" | "teka") {
     const markup = markdown
         .html(filtered)
         .replaceAll(
-            "<p><strong>**Actualizaciones visibles para el usuario**</strong></p>",
-            "<br/><p><strong>**Actualizaciones visibles para el usuario**</strong></p>"
+            "<p><strong>Actualizaciones visibles para el usuario</strong></p>",
+            "<br/><p><strong>&gt; Actualizaciones visibles para el usuario</strong></p>"
         )
         .replaceAll(
-            "<p><strong>**Actualizaciones internas (desarrollo)**</strong></p>",
-            "<br/><p><strong>**Actualizaciones internas (desarrollo)**</strong></p>"
+            "<p><strong>Actualizaciones internas (desarrollo)</strong></p>",
+            "<br/><p><strong>&gt; Actualizaciones internas (desarrollo)</strong></p><br/>"
         )
         .replaceAll(
             ">Comparación de cambios</a>",
@@ -34,9 +34,16 @@ async function main(app: "profe" | "teka") {
         .replaceAll("<h3>", "<br><h3>")
         .replaceAll("</h3>", "</h3><br>")
         .replaceAll("<h2>", "<hr /> <h2>")
+        .replace("<h2>", "<h2><span class='bg-(--accent) px-2 text-black!'>")
+        .replace(
+            "</h2>",
+            "</span> <span class='text-sm! font-bold!'>Versión actual / más reciente</span></h2>"
+        )
+        .replaceAll(/\[([^\]]+)\]/g, "<code class='text-(--accent)!'>[$1]</code>")
         .replace("<hr />", "");
 
-    if (!verDate) verDate = markup.split("\n")[2].split("(")[1].split(")")[0];
+    if (!verDate)
+        verDate = markup.split("\n")[2].replaceAll("(--accent)", "").split("(")[1].split(")")[0];
 
     const codeFile = file(`apps/${app}/src/routes/changelog/+page.svelte`);
     const lines = (await codeFile.text()).split("\n");

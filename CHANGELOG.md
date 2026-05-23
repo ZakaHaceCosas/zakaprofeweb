@@ -2,7 +2,7 @@
 
 # ZakaProfe WEB · Registro de cambios
 
-## 4.1.0 (En desarrollo)
+## 4.1.0 (23/05/2026)
 
 **Actualizaciones visibles para el usuario**
 

@@ -31,42 +31,53 @@
 <hr />
 <!--ESTO SE INYECTA MEDIANTE UN SCRIPT, NO HACE FALTA TOCAR A MANO-->
 <!--#CHG-->
-<h2>4.1.0 (En desarrollo)</h2>
-<p><strong>Actualizaciones visibles para el usuario</strong></p>
+<h2>
+    <span class="bg-(--accent) px-2 text-black!">4.1.0 (23/05/2026)</span>
+    <span class="text-sm! font-bold!">Versión actual / más reciente</span>
+</h2>
+<br />
+<p><strong>&gt; Actualizaciones visibles para el usuario</strong></p>
 <br />
 <h3>Nuevos applets</h3>
 <br />
 <ul>
-    <li>[Applets] Añadido un applet para trabajar con permisos de Linux.</li>
+    <li>
+        <code class="text-(--accent)!">[Applets]</code> Añadido un applet para trabajar con permisos de
+        Linux.
+    </li>
 </ul>
 <br />
 <h3>Correcciones y cambios menores</h3>
 <br />
 <ul>
     <li>
-        [Ingeniería] Optimizados todos los iconos de la página de applets. Reduce ligeramente la
-        cantidad de datos para cargar.
+        <code class="text-(--accent)!">[Ingeniería]</code> Optimizados todos los iconos de la página de
+        applets. Reduce ligeramente la cantidad de datos para cargar.
     </li>
     <li>
-        [Diseño] Las tablas ya no añadirán <code>.00</code> a números que deberían ser enteros. Además,
-        ahora soportan más de dos columnas correctamente, y muestran rótulos apropiados para cada applet
-        en vez de siempre «Parámetro» y «Valor».
+        <code class="text-(--accent)!">[Diseño]</code> Las tablas ya no añadirán <code>.00</code> a números
+        que deberían ser enteros. Además, ahora soportan más de dos columnas correctamente, y muestran
+        rótulos apropiados para cada applet en vez de siempre «Parámetro» y «Valor».
     </li>
     <li>
-        [Diseño] Los menús de selección se veían muy «apretados», haciéndolos menos legibles. Se ha
-        corregido.
+        <code class="text-(--accent)!">[Diseño]</code> Los menús de selección se veían muy «apretados»,
+        haciéndolos menos legibles. Se ha corregido.
     </li>
     <li>
-        [Otros] Había un fallo en la accesibilidad HTML (atributo <code>for</code> usando nombres equivocados),
-        esto se ha corregido.
+        <code class="text-(--accent)!">[Otros]</code> Había un fallo en la accesibilidad HTML
+        (atributo <code>for</code> usando nombres equivocados), esto se ha corregido.
     </li>
     <li>
-        [Otros] Dado como nombre formal «applets» a las aplicaciones / mini-aplicaciones / apps /
-        cualquier otro nombre que les haya dado en el pasado.
+        <code class="text-(--accent)!">[Otros]</code> Dado como nombre formal «applets» a las aplicaciones
+        / mini-aplicaciones / apps / cualquier otro nombre que les haya dado en el pasado.
     </li>
-    <li>[Otros] Corregida alguna falta en el uso del Castellano.</li>
+    <li>
+        <code class="text-(--accent)!">[Otros]</code> Corregida alguna falta en el uso del Castellano.
+    </li>
 </ul>
-<p><strong>Actualizaciones internas (desarrollo)</strong></p>
+<br />
+<p><strong>&gt; Actualizaciones internas (desarrollo)</strong></p>
+<br />
 <ul>
     <li>
         Mejorado el caché de <code>ZPW:FCH</code>, asegurando que los videos se actualizan cada 15
@@ -75,15 +86,16 @@
 </ul>
 <hr />
 <h2>4.0.0 (19/04/2026)</h2>
-<p><strong>Actualizaciones visibles para el usuario</strong></p>
+<br />
+<p><strong>&gt; Actualizaciones visibles para el usuario</strong></p>
 <br />
 <h3>Cambios rompedores</h3>
 <br />
 <ul>
     <li>
-        [General] Ahora, para ser más coherentes, cada canal tiene su propia web. El contenido de
-        «ZakaTeka» se ha movido de <em>profe.zhc.es</em> (donde siempre estuvo) a
-        <em>teka.zhc.es</em> (donde debería haber estado desde un principio).
+        <code class="text-(--accent)!">[General]</code> Ahora, para ser más coherentes, cada canal
+        tiene su propia web. El contenido de «ZakaTeka» se ha movido de <em>profe.zhc.es</em> (donde
+        siempre estuvo) a <em>teka.zhc.es</em> (donde debería haber estado desde un principio).
     </li>
 </ul>
 <br />
@@ -91,8 +103,8 @@
 <br />
 <ul>
     <li>
-        [Diseño] Ahora el tema claro u oscuro no lo tienes que seleccionar; tomará el esquema de
-        colores de tu sistema.
+        <code class="text-(--accent)!">[Diseño]</code> Ahora el tema claro u oscuro no lo tienes que seleccionar;
+        tomará el esquema de colores de tu sistema.
     </li>
 </ul>
 <br />
@@ -100,22 +112,32 @@
 <br />
 <ul>
     <li>
-        [Esencial/Buscador] Ahora el buscador permite usar filtros sin escribir para mostrar todos
-        los videos (como debería, cosa que no hacía).
+        <code class="text-(--accent)!">[Esencial/Buscador]</code> Ahora el buscador permite usar filtros
+        sin escribir para mostrar todos los videos (como debería, cosa que no hacía).
     </li>
     <li>
-        [Esencial/Reportes] Ahora la sección de comentarios está implementada en un modal. La
-        clásica <code>/bugs</code> no se ha eliminado.
+        <code class="text-(--accent)!">[Esencial/Reportes]</code> Ahora la sección de comentarios
+        está implementada en un modal. La clásica <code>/bugs</code> no se ha eliminado.
     </li>
-    <li>[Esencial/Buscador] Corregido algún error menor con el buscador.</li>
     <li>
-        [Diseño] De hecho, el naranja que usaba la web no era exactamente el mismo que el del logo,
-        esto se ha corregido.
+        <code class="text-(--accent)!">[Esencial/Buscador]</code> Corregido algún error menor con el buscador.
     </li>
-    <li>[Otros] Restauradas las comparaciones de versión en esta página (de ahora en adelante).</li>
-    <li>[Otros] Resulta que las analíticas de Vercel no estaban funcionando, ahora sí lo hacen.</li>
+    <li>
+        <code class="text-(--accent)!">[Diseño]</code> De hecho, el naranja que usaba la web no era exactamente
+        el mismo que el del logo, esto se ha corregido.
+    </li>
+    <li>
+        <code class="text-(--accent)!">[Otros]</code> Restauradas las comparaciones de versión en esta
+        página (de ahora en adelante).
+    </li>
+    <li>
+        <code class="text-(--accent)!">[Otros]</code> Resulta que las analíticas de Vercel no estaban
+        funcionando, ahora sí lo hacen.
+    </li>
 </ul>
-<p><strong>Actualizaciones internas (desarrollo)</strong></p>
+<br />
+<p><strong>&gt; Actualizaciones internas (desarrollo)</strong></p>
+<br />
 <ul>
     <li>Partida la web en dos, ahora es un monorepo.</li>
     <li>Añadida documentación para contribuidores.</li>
@@ -127,7 +149,8 @@
 </p>
 <hr />
 <h2>3.5.0 (06/04/2026)</h2>
-<p><strong>Actualizaciones visibles para el usuario</strong></p>
+<br />
+<p><strong>&gt; Actualizaciones visibles para el usuario</strong></p>
 <br />
 <h3>Mejoras significativas</h3>
 <br />
@@ -185,7 +208,9 @@
     </li>
     <li>Semi-automatizadas las actualizaciones de datos para el buscador y demás.</li>
 </ul>
-<p><strong>Actualizaciones internas (desarrollo)</strong></p>
+<br />
+<p><strong>&gt; Actualizaciones internas (desarrollo)</strong></p>
+<br />
 <ul>
     <li>
         Actualizadas todas las partes que usaban sintaxis Svelte Legacy para que usen Svelte Runes.
@@ -199,7 +224,8 @@
 </ul>
 <hr />
 <h2>3.4.0 (08/03/2026)</h2>
-<p><strong>Actualizaciones visibles para el usuario</strong></p>
+<br />
+<p><strong>&gt; Actualizaciones visibles para el usuario</strong></p>
 <ul>
     <li>Añadida una calculadora de FLSM para redes.</li>
     <li>
@@ -208,7 +234,9 @@
     </li>
     <li>Corregido (espero) el widget de contacto mostrando estados incoherentes.</li>
 </ul>
-<p><strong>Actualizaciones internas (desarrollo)</strong></p>
+<br />
+<p><strong>&gt; Actualizaciones internas (desarrollo)</strong></p>
+<br />
 <ul>
     <li>
         Ahora la web no se desplegará con cada confirmación que se sube al repositorio, por lo que
@@ -217,18 +245,22 @@
 </ul>
 <hr />
 <h2>3.3.2 (01/02/2026)</h2>
-<p><strong>Actualizaciones visibles para el usuario</strong></p>
+<br />
+<p><strong>&gt; Actualizaciones visibles para el usuario</strong></p>
 <ul>
     <li>Arreglados varios fallos visual, alguno de ellos grave.</li>
     <li>Ahora el texto del contador de palabras también se puede compartir.</li>
 </ul>
 <hr />
 <h2>3.3.1 (29/01/2026)</h2>
-<p><strong>Actualizaciones visibles para el usuario</strong></p>
+<br />
+<p><strong>&gt; Actualizaciones visibles para el usuario</strong></p>
 <ul>
     <li>Corregido algún pequeño error de lógica en algunas apps de ZakaTeka.</li>
 </ul>
-<p><strong>Actualizaciones internas (desarrollo)</strong></p>
+<br />
+<p><strong>&gt; Actualizaciones internas (desarrollo)</strong></p>
+<br />
 <ul>
     <li>Migrados aún más componentes a Tailwind.</li>
     <li>
@@ -237,7 +269,8 @@
 </ul>
 <hr />
 <h2>3.3.0 (27/01/2026)</h2>
-<p><strong>Actualizaciones visibles para el usuario</strong></p>
+<br />
+<p><strong>&gt; Actualizaciones visibles para el usuario</strong></p>
 <ul>
     <li>Añadida otra app de ZakaTeka, para calcular VLSM en IPs.</li>
     <li>Organizadas las apps por categorías.</li>
@@ -246,7 +279,9 @@
         volviéndose inaccesible.
     </li>
 </ul>
-<p><strong>Actualizaciones internas (desarrollo)</strong></p>
+<br />
+<p><strong>&gt; Actualizaciones internas (desarrollo)</strong></p>
+<br />
 <ul>
     <li>
         Migrado algunos componentes a Tailwind, reduciendo el CSS que se tiene que cargar.
@@ -255,7 +290,8 @@
 </ul>
 <hr />
 <h2>3.2.0 (23/01/2026)</h2>
-<p><strong>Actualizaciones visibles para el usuario</strong></p>
+<br />
+<p><strong>&gt; Actualizaciones visibles para el usuario</strong></p>
 <ul>
     <li>Ahora las apps están concentradas en una página dedicada.</li>
     <li>
@@ -269,20 +305,24 @@
 </ul>
 <hr />
 <h2>3.1.0 (20/01/2026)</h2>
-<p><strong>Actualizaciones visibles para el usuario</strong></p>
+<br />
+<p><strong>&gt; Actualizaciones visibles para el usuario</strong></p>
 <ul>
     <li>Añadido un contador de palabras como nueva app.</li>
     <li>Añadido mención a un futuro plan, clases particulares.</li>
     <li>Mejorado algún detalle visual.</li>
     <li>Corregido errores de redacción.</li>
 </ul>
-<p><strong>Actualizaciones internas (desarrollo)</strong></p>
+<br />
+<p><strong>&gt; Actualizaciones internas (desarrollo)</strong></p>
+<br />
 <ul>
     <li>Añadidas descripciones SEO, con suerte así el sitio indexará mejor en Google.</li>
 </ul>
 <hr />
 <h2>3.0.1 (11/01/2026)</h2>
-<p><strong>Actualizaciones visibles para el usuario</strong></p>
+<br />
+<p><strong>&gt; Actualizaciones visibles para el usuario</strong></p>
 <ul>
     <li>Ahora la calculadora de medias permite compartir las notas.</li>
     <li>
@@ -295,17 +335,22 @@
     </li>
     <li><code>/grades</code> ahora es <code>/calculadora-notas</code>.</li>
 </ul>
-<p><strong>Actualizaciones internas (desarrollo)</strong></p>
+<br />
+<p><strong>&gt; Actualizaciones internas (desarrollo)</strong></p>
+<br />
 <ul>
     <li>Arreglado Prettier.</li>
 </ul>
 <hr />
 <h2>3.0.0</h2>
-<p><strong>Actualizaciones visibles para el usuario</strong></p>
+<br />
+<p><strong>&gt; Actualizaciones visibles para el usuario</strong></p>
 <ul>
     <li>Renovado la web por COMPLETO. Muchos cambios.</li>
 </ul>
-<p><strong>Actualizaciones internas (desarrollo)</strong></p>
+<br />
+<p><strong>&gt; Actualizaciones internas (desarrollo)</strong></p>
+<br />
 <ul>
     <li>Reescrito la web en Svelte en lugar de React.</li>
 </ul>
@@ -321,7 +366,8 @@
 </ul>
 <hr />
 <h2>2.3.1 (18/04/2025)</h2>
-<p><strong>Actualizaciones visibles para el usuario</strong></p>
+<br />
+<p><strong>&gt; Actualizaciones visibles para el usuario</strong></p>
 <ul>
     <li>Optimizadas las imágenes para que la pág. cargue más rápido.</li>
     <li>Mejorados los colores y hechas varas mejoras visuales.</li>
@@ -332,12 +378,15 @@
 </ul>
 <hr />
 <h2>2.3.0 (17/04/2025)</h2>
-<p><strong>Actualizaciones visibles para el usuario</strong></p>
+<br />
+<p><strong>&gt; Actualizaciones visibles para el usuario</strong></p>
 <ul>
     <li>Añadida una calculadora de notas.</li>
     <li>Hechos algunos cambios visuales.</li>
 </ul>
-<p><strong>Actualizaciones internas (desarrollo)</strong></p>
+<br />
+<p><strong>&gt; Actualizaciones internas (desarrollo)</strong></p>
+<br />
 <ul>
     <li>Eliminados archivos innecesarios.</li>
     <li>Configurado Prettier.</li>
@@ -350,11 +399,14 @@
 </p>
 <hr />
 <h2>2.2.0 (03/03/2025)</h2>
-<p><strong>Actualizaciones visibles para el usuario</strong></p>
+<br />
+<p><strong>&gt; Actualizaciones visibles para el usuario</strong></p>
 <ul>
     <li>Algún ajuste visual.</li>
 </ul>
-<p><strong>Actualizaciones internas (desarrollo)</strong></p>
+<br />
+<p><strong>&gt; Actualizaciones internas (desarrollo)</strong></p>
+<br />
 <ul>
     <li>Migrado de CRA a Vite.</li>
     <li>Migrado de JavaScript a TypeScript.</li>
@@ -367,7 +419,8 @@
 </p>
 <hr />
 <h2>2.1.2 (19/02/2025)</h2>
-<p><strong>Actualizaciones visibles para el usuario</strong></p>
+<br />
+<p><strong>&gt; Actualizaciones visibles para el usuario</strong></p>
 <ul>
     <li>Se mejoró el buscador.</li>
     <li>Se ve visualmente mejor.</li>
@@ -375,7 +428,9 @@
     <li>Se corrigió «encontrados 1 videos».</li>
     <li>Ahora el tema por defecto es el oscuro, para que no te exploten los ojos.</li>
 </ul>
-<p><strong>Actualizaciones internas (desarrollo)</strong></p>
+<br />
+<p><strong>&gt; Actualizaciones internas (desarrollo)</strong></p>
+<br />
 <ul>
     <li>Agrupados correctamente los videos por temporadas.</li>
 </ul>
@@ -387,7 +442,8 @@
 </p>
 <hr />
 <h2>2.1.1 (14/02/2025)</h2>
-<p><strong>Actualizaciones visibles para el usuario</strong></p>
+<br />
+<p><strong>&gt; Actualizaciones visibles para el usuario</strong></p>
 <ul>
     <li>
         Se cambiaron ligeramente los estilos (ahora son sin degradados + se arregló el overlay de
@@ -396,7 +452,9 @@
     <li>Se mejoró el buscador, ahora luce mejor, valida mejor la entrada, y rinde mejor.</li>
     <li>Se optimizó un poco más la página eliminando estilos CSS no usados.</li>
 </ul>
-<p><strong>Actualizaciones internas (desarrollo)</strong></p>
+<br />
+<p><strong>&gt; Actualizaciones internas (desarrollo)</strong></p>
+<br />
 <ul>
     <li>Eliminado <code>pdfPro</code> y <code>pdfNah</code> del array de videos.</li>
 </ul>
@@ -408,7 +466,8 @@
 </p>
 <hr />
 <h2>2.1.0 (12/02/2025)</h2>
-<p><strong>Actualizaciones visibles para el usuario</strong></p>
+<br />
+<p><strong>&gt; Actualizaciones visibles para el usuario</strong></p>
 <ul>
     <li>Se optimizó un montón la página</li>
     <li>Todas las imágenes PNG ahora son WEBP (14mb de ahorro).</li>
@@ -426,7 +485,9 @@
         inaccesible y dicho código ya no está en el repositorio.
     </li>
 </ul>
-<p><strong>Actualizaciones internas (desarrollo)</strong></p>
+<br />
+<p><strong>&gt; Actualizaciones internas (desarrollo)</strong></p>
+<br />
 <ul>
     <li>
         Ahora las strings se validan con <code>string-utils</code> (nueva dep.) en vez de
@@ -444,7 +505,8 @@
 <ul>
     <li>¡El sitio web ha vuelto!</li>
 </ul>
-<p><strong>Actualizaciones visibles para el usuario</strong></p>
+<br />
+<p><strong>&gt; Actualizaciones visibles para el usuario</strong></p>
 <ul>
     <li>Se actualizó y volvió a implementar el componente de disponibilidad.</li>
     <li>Ahora la página 404 muestra el pathname solicitado.</li>
@@ -467,7 +529,9 @@
     </li>
     <li>Pequeñas mejoras de accesibilidad.</li>
 </ul>
-<p><strong>Actualizaciones internas (desarrollo)</strong></p>
+<br />
+<p><strong>&gt; Actualizaciones internas (desarrollo)</strong></p>
+<br />
 <ul>
     <li>Actualizado a React 19.</li>
     <li>Formateado todo el código.</li>

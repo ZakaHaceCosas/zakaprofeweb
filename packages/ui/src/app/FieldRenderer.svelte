@@ -135,13 +135,15 @@
                 <Button
                     title="Eliminar pareja de datos {index + 1}"
                     tail="md:w-inherit! w-auto!"
-                    onclick={() => deleteField(index)}>Eliminar</Button
+                    onclick={() => deleteField(index)}
+                    ><p class="whitespace-nowrap"><code><b>X</b></code> Eliminar</p></Button
                 >
                 {#if index == 0}
                     <Button
                         title="Añadir pareja de datos"
                         tail="md:w-inherit! w-auto!"
-                        onclick={() => addField()}>Añadir</Button
+                        onclick={() => addField()}
+                        ><p class="whitespace-nowrap"><code><b>+</b></code> Añadir</p></Button
                     >
                 {/if}
             </div>
