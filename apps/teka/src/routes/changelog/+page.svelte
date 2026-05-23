@@ -33,14 +33,14 @@
 <!--#CHG-->
 <h2>4.1.0 (En desarrollo)</h2>
 <p><strong>Actualizaciones visibles para el usuario</strong></p>
+<!-- ### Mejoras significativas
+
+- [Esencial/Player] Añadido un reproductor interactivo. [Más información sobre esto aquí](tengo que hacer un blog o algo). -->
 <br />
-<h3>Mejoras significativas</h3>
+<h3>Nuevos applets</h3>
 <br />
 <ul>
-    <li>
-        [Esencial/Player] Añadido un reproductor interactivo. [Más información sobre esto
-        aquí](tengo que hacer un blog o algo).
-    </li>
+    <li>Añadido un applet para trabajar con permisos de Linux.</li>
 </ul>
 <br />
 <h3>Correcciones y cambios menores</h3>

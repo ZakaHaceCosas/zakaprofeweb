@@ -36,6 +36,12 @@
 </div>
 <div class="grid w-full grid-cols-1 gap-4 md:grid-cols-2">
     <CardLink
+        target="apps/calcular-permisos-posix"
+        title="Calculadora de permisos Linux"
+        body="Calcula permisos de Linux, que siguen el estándar POSIX."
+        >{#snippet svg()}{/snippet}
+    </CardLink>
+    <CardLink
         target="apps/windows-cmd-parser"
         title="Analizador sintáctico de Windows CMD"
         body="Te permite escribir secuencias de comandos, analizarlas y predecir su salida."

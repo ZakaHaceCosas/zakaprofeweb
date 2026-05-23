@@ -1,8 +1,9 @@
 <script lang="ts">
+    import type { TargetedEvent, TargetedKeyboardEvent } from "@zpw/types/types";
     import type { Snippet } from "svelte";
 
     let {
-        checked,
+        checked = $bindable(),
         onchange,
         onkeydown,
         id,
@@ -10,16 +11,8 @@
         tail,
     }: {
         checked: boolean;
-        onchange: (
-            e: Event & {
-                currentTarget: EventTarget & HTMLInputElement;
-            }
-        ) => void;
-        onkeydown: (
-            e: KeyboardEvent & {
-                currentTarget: EventTarget & HTMLInputElement;
-            }
-        ) => void;
+        onchange: (e: TargetedEvent) => void;
+        onkeydown: (e: TargetedKeyboardEvent) => void;
         id: string;
         children: Snippet;
         tail?: string;

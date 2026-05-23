@@ -1,26 +1,70 @@
 <script lang="ts">
-    import { type ParameterForField, type ParameterValueObject } from "@zpw/types/types";
+    import type { ChangeEventHandler, KeyboardEventHandler } from "svelte/elements";
+    import type {
+        TargetedEvent,
+        TargetedKeyboardEvent,
+        ParameterForField,
+        ParameterValueObject,
+    } from "@zpw/types/types";
     import Select from "../Select.svelte";
     import Input from "../Input.svelte";
     import Textarea from "../Textarea.svelte";
+    import Checkbox from "../Checkbox.svelte";
 
-    const {
-        param,
-        onchange,
-        onkeydown,
-        values,
-    }: {
-        param: ParameterForField;
-        onchange: (() => void) | undefined;
-        onkeydown: ((e: KeyboardEvent) => void) | undefined;
+    const props: {
         values: ParameterValueObject;
-    } = $props();
+    } & (
+        | {
+              param: ParameterForField & { type: "select" };
+              onchange: ChangeEventHandler<HTMLSelectElement>;
+              onkeydown: KeyboardEventHandler<HTMLSelectElement>;
+          }
+        | {
+              param: ParameterForField & { type: Exclude<ParameterForField["type"], "select"> };
+              onchange: (e: TargetedEvent) => void;
+              onkeydown: (e: TargetedKeyboardEvent) => void;
+          }
+    ) = $props();
 </script>
 
-{#if typeof values[param.key] == "string"}
-    {#if param.type == "text"}
+{#if props.param.type == "select"}
+    {@const { param, onchange, onkeydown, values } = props as Extract<
+        typeof props,
+        { param: { type: "select" } }
+    >}
+    <Select
+        id={param.id}
+        {onchange}
+        {onkeydown}
+        tail={param.tail}
+        title={param.title}
+        options={param.options!}
+        bind:value={values[param.key] as string}
+        required={param.req == undefined ? true : param.req}
+    />
+{:else}
+    {@const { param, onchange, onkeydown, values } = props as Extract<
+        typeof props,
+        { param: { type: Exclude<ParameterForField["type"], "select"> } }
+    >}
+    {#if param.type == "textarea"}
+        <Textarea
+            title={param.title}
+            required={param.req == undefined ? true : param.req}
+            id={param.id}
+            bind:value={values[param.key] as string}
+        />
+    {:else if param.type == "check"}
+        <Checkbox
+            id={param.id}
+            bind:checked={values[param.key] as boolean}
+            {onkeydown}
+            {onchange}
+            tail={param.tail}>{param.title}</Checkbox
+        >
+    {:else if param.type == "text" || param.type == "number"}
         <Input
-            type="text"
+            type={param.type}
             id={param.id}
             bind:value={values[param.key] as string}
             {onkeydown}
@@ -28,22 +72,5 @@
             required={param.req == undefined ? true : param.req}
             tail={param.tail}
         />
-    {:else if param.type == "textarea"}
-        <Textarea
-            title={param.title}
-            required={param.req == undefined ? true : param.req}
-            id={param.id}
-            bind:value={values[param.key] as string}
-        />
-    {:else}
-        <Select
-            id={param.id}
-            {onchange}
-            tail={param.tail}
-            title={param.title}
-            options={param.options!}
-            bind:value={values[param.key] as string}
-            required={param.req == undefined ? true : param.req}
-        />
     {/if}
-{:else}{/if}
+{/if}

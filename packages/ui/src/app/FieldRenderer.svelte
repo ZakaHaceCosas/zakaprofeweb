@@ -1,5 +1,10 @@
 <script lang="ts">
-    import type { ParameterForField, ParameterValue, ParameterValueObject } from "@zpw/types/types";
+    import type {
+        ParameterForField,
+        ParameterGroupConfig,
+        ParameterValue,
+        ParameterValueObject,
+    } from "@zpw/types/types";
     import Field from "./Field.svelte";
     import Button from "../Button.svelte";
     import Input from "../Input.svelte";
@@ -9,12 +14,14 @@
         paramList,
         calculate,
         values,
+        config,
         i,
     }: {
         paramList?: ParameterForField[];
         param: ParameterForField;
         calculate: (throws: boolean) => Promise<void>;
         values: ParameterValueObject;
+        config?: ParameterGroupConfig;
         i?: number;
     } = $props();
 
@@ -35,6 +42,7 @@
     );
 
     let list: string[] | [string, string][] | null = $state(
+        // eslint-disable-next-line svelte/no-unused-svelte-ignore
         // svelte-ignore state_referenced_locally
         param.list
             ? param.list.pairs
@@ -58,21 +66,21 @@
                     ? [value, (list[index] as [string, string])[1]]
                     : [(list[index] as [string, string])[0], value];
         } else {
-            (newList[index] as any) = value;
+            newList[index] = value;
         }
         list = newList;
     }
 
     function addField() {
         if (!list) return;
-        list = [...list, param.list && param.list.pairs ? ["", ""] : ""] as any;
+        list = [...list, param.list && param.list.pairs ? ["", ""] : ""] as string[];
     }
 
     function deleteField(index: number) {
         if (!list) return;
         if (!list[index]) return;
         list.splice(index, 1);
-        list = [...list] as any;
+        list = [...list] as string[];
     }
 </script>
 
@@ -80,13 +88,13 @@
     <Field {param} {onchange} {onkeydown} {values} />
 {:else if param.list.pairs}
     <p class="opacity-75"><b>{param.title}</b></p>
-    <div class="flex w-full flex-col gap-2">
+    <div class="flex w-full gap-2 {config?.direction == 'hor' ? 'flex-row' : 'flex-col'}">
         {#each list as li, index (index)}
             <div class="mb-3 flex w-full flex-col items-center gap-3 md:flex-row">
                 <code class="font-mono!">#{index}</code>
 
                 <Input
-                    type="string"
+                    type="text"
                     value={li[0]}
                     oninput={(e) => handleInputChange(index, e.currentTarget.value, 0)}
                     title={param.list.title[0]}
@@ -105,7 +113,7 @@
                 />
                 <Input
                     tail="w-full flex-1"
-                    type="string"
+                    type="text"
                     value={li[1]}
                     id={`${param.id}_i${index}_v1`}
                     oninput={(e) => handleInputChange(index, e.currentTarget.value, 1)}

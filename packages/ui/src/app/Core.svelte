@@ -1,5 +1,12 @@
 <script lang="ts">
-    import type { Parameter, ParameterForField, ParameterValueObject } from "@zpw/types/types";
+    import type {
+        InputParams,
+        OutputParams,
+        Parameter,
+        ParameterForField,
+        ParameterGroupConfig,
+        ParameterValueObject,
+    } from "@zpw/types/types";
     import Button from "@zpw/ui/Button";
     import { onMount, type Snippet } from "svelte";
     import FieldRenderer from "./FieldRenderer.svelte";
@@ -20,7 +27,7 @@
     }: {
         values: ParameterValueObject;
         applet: string;
-        params: (Parameter | Parameter[])[];
+        params: InputParams;
         method: (params: ParameterValueObject) => void;
         labels: {
             title: string;
@@ -49,12 +56,20 @@
         if (!dependencies.every(Boolean)) return null;
         return finalParam;
     };
-    const params: (ParameterForField | ParameterForField[])[] = $derived(
+    const params: OutputParams = $derived(
         _params
-            .map((v: Parameter | Parameter[]) =>
-                Array.isArray(v) ? v.map(paramCallback).filter((p) => p != null) : paramCallback(v)
+            .map((v: Parameter | [ParameterGroupConfig, Parameter, ...Parameter[]]) =>
+                Array.isArray(v)
+                    ? {
+                          config: v[0],
+                          fields: v
+                              .slice(1)
+                              .map(paramCallback)
+                              .filter((p) => p != null),
+                      }
+                    : paramCallback(v)
             )
-            .filter((p) => p != null)
+            .filter((p) => p != null && (!("fields" in p) || p.fields.length > 0))
     );
 
     onMount(async () => {
@@ -64,12 +79,12 @@
         }
 
         const URLParams = new URLSearchParams(window.location.search);
-        const flatParams = _params.flat();
+        const flatParams = _params.flat().slice(1);
         const updates: ParameterValueObject = {};
         flatParams.forEach((p: Parameter) => {
             const val = URLParams.get(p.key);
             if (!val || val.trim() === "") return;
-            updates[p.key] = p.list ? JSON.parse(atob(val)) : val;
+            updates[p.key] = p.list || p.type == "check" ? JSON.parse(atob(val)) : val;
         });
         values = { ...values, ...updates };
 
@@ -123,13 +138,16 @@
         try {
             await navigator.clipboard.writeText(url);
             sharePopover = 0;
+            setTimeout(() => {
+                sharePopover = null;
+            }, 5000);
         } catch (e) {
             console.log(e);
             sharePopover = url;
+            setTimeout(() => {
+                sharePopover = null;
+            }, 15000);
         }
-        setTimeout(() => {
-            sharePopover = null;
-        }, 5000);
     }
 </script>
 
@@ -148,10 +166,23 @@
         {#each labels.desc as d, i (i)}{d}<br /><br />{/each}
     </p>
     {#each params as param, idx (idx)}
-        {#if Array.isArray(param)}
-            <div class="flex w-full flex-row gap-2">
-                {#each param as p, i (i)}
-                    <FieldRenderer paramList={param} param={p} {values} {i} {calculate} />
+        {#if "fields" in param}
+            <div
+                class="flex w-full {param.config.direction == 'hor'
+                    ? 'flex-row'
+                    : 'flex-col'} gap-2"
+            >
+                <p class="flex-1"><b>{param.config.label}</b></p>
+
+                {#each param.fields as p, i (i)}
+                    <FieldRenderer
+                        paramList={param.fields}
+                        param={p}
+                        config={param.config}
+                        {values}
+                        {i}
+                        {calculate}
+                    />
                 {/each}
             </div>
             <br />

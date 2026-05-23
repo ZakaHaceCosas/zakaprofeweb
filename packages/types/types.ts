@@ -35,7 +35,7 @@ export const ISCourse_ZT = (a: unknown): a is ZTCourse =>
     typeof a == "string" && ZT_COURSES.includes(a as ZTCourse);
 export type Parameter = {
     key: string;
-    type: "text" | "number" | "textarea" | "select";
+    type: "text" | "number" | "textarea" | "select" | "check";
     title: string;
     onchange?: "none" | "calc" | "calc-no-throw";
     onenter?: "none" | "calc" | "calc-no-throw";
@@ -56,8 +56,9 @@ export type Parameter = {
         | { type: "is-truthy" | "is-falsy"; dependency: string }
     )[];
 };
+export type ParameterGroupConfig = { label: string; direction: "hor" | "ver" };
 export type ParameterForField = Parameter & { id: string };
-export type ParameterValue = string | string[] | [string, string][];
+export type ParameterValue = string | string[] | [string, string][] | boolean;
 export type ParameterValueObject = Record<string, ParameterValue>;
 export const IsParameterATuple = (a: ParameterValue): a is [string, string][] =>
     Array.isArray(a) && a.at(0) != undefined && Array.isArray(a[0]);
@@ -75,3 +76,15 @@ export type PlayerStep = {
       }
     | { type: "input"; answers: string[] }
 );
+export type InputParams = (Parameter | [ParameterGroupConfig, Parameter, ...Parameter[]])[];
+export type OutputParams = (
+    | ParameterForField
+    | { config: ParameterGroupConfig; fields: ParameterForField[] }
+)[];
+
+export type TargetedEvent = Event & {
+    currentTarget: EventTarget & HTMLInputElement;
+};
+export type TargetedKeyboardEvent = KeyboardEvent & {
+    currentTarget: EventTarget & HTMLInputElement;
+};

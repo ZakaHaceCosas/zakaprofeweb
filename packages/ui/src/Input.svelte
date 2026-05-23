@@ -18,8 +18,6 @@
         onkeydown?: (e: KeyboardEvent & { currentTarget: HTMLInputElement }) => void;
         tail?: string;
         title: string;
-        type: string;
-        value: string;
         required: boolean;
         pattern?: string;
         inputmode?: "numeric";
@@ -27,6 +25,8 @@
         id: string;
         label?: string;
         disabled?: boolean;
+        type: "text" | "number" | "date";
+        value: string;
     } = $props();
 
     const className = $derived(
