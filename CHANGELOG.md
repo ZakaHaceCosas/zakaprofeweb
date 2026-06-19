@@ -2,6 +2,12 @@
 
 # ZakaProfe WEB · Registro de cambios
 
+## 4.1.1 (Sin lanzar)
+
+**Actualizaciones visibles para el usuario**
+
+- [General] Quitada la opción de reportar errores por formulario directo. Daba guerra para que nadie lo use.
+
 ## 4.1.0 (23/05/2026)
 
 **Actualizaciones visibles para el usuario**

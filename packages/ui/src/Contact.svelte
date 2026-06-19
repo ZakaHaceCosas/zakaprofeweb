@@ -22,7 +22,7 @@
             </svg>
             Ir a Instagram &gt;
         </Link><Link
-            href="mailto:zakaprofe@proton.me"
+            href="mailto:zakaprofe ARROBA proton.me"
             title="Enviar un correo electrónico a {channel}."
             tail="w-full justify-start! flex flex-1 flex-row items-center gap-2"
         >
