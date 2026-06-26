@@ -6,7 +6,7 @@
 
 **Actualizaciones visibles para el usuario**
 
-- [General] Quitada la opción de reportar errores por formulario directo. Daba guerra para que nadie lo use.
+- [General] Quitada la opción de reportar errores por formulario directo («comentarios»). Daba guerra para que nadie lo use.
 
 ## 4.1.0 (23/05/2026)
 

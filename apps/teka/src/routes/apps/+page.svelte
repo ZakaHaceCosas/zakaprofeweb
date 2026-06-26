@@ -2,7 +2,6 @@
 
 <script lang="ts">
     import CardLink from "@zpw/ui/CardLink";
-    import Link from "@zpw/ui/Link";
 </script>
 
 <svelte:head>
@@ -19,13 +18,15 @@
     Pequeñas aplicaciones web que te pueden ser de gran utilidad para cositas varias relacionadas
     con clase. Hechas a mano por ZakaTeka.<br /><br /><b
         >Si tienes sugerencias de applets nuevos, mejoras a las existentes o algún error del que te
-        quieras quejar, esta web tiene un mecanismo para reportarlo ahora mismo.</b
+        quieras quejar, contacta conmigo.</b
     >
     Haz
-    <Link href="/bugs" tail="underline" title="Ir a la sección de contacto de la página de inicio"
-        >clic aquí para ir a la página de comentarios</Link
-    >
-    y cuéntame ;)<br /><br />
+    <a
+        onclick={() => (document.getElementById("bugs-modal") as HTMLDialogElement).showModal()}
+        href="#top"
+        class="underline"
+        title="Ir a la sección de contacto de la página de inicio">clic aquí para ello</a
+    >.<br /><br />
 </p>
 <!--apps-->
 <div class="flex w-full flex-row items-center gap-4">
