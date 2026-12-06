@@ -1,11 +1,16 @@
 <script lang="ts">
-    import Layout from "@zpw/ui/global/Layout";
-    import "../app.css";
-    import { dev } from "$app/environment";
-    import { injectAnalytics } from "@vercel/analytics/sveltekit";
+    import Layout from "@zpw/ui/global/Layout.svelte";
+    import "../../../../packages/ui/app.css";
 
-    injectAnalytics({ mode: dev ? "development" : "production" });
     let { children } = $props();
 </script>
+
+<svelte:head>
+    <style>
+        :root {
+            --accent: var(--ZakaProfe);
+        }
+    </style>
+</svelte:head>
 
 <Layout channel="ZakaProfe">{@render children?.()}</Layout>

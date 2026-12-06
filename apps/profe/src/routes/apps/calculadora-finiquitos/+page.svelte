@@ -1,10 +1,10 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import Button from "@zpw/ui/Button";
-    import Input from "@zpw/ui/Input";
-    import Table from "@zpw/ui/Table";
-    import Checkbox from "@zpw/ui/Checkbox";
-    import { yearSize, num } from "@zpw/utils";
+    import Button from "@zpw/ui/Button.svelte";
+    import Input from "@zpw/ui/Input.svelte";
+    import Table from "@zpw/ui/Table.svelte";
+    import Checkbox from "@zpw/ui/Checkbox.svelte";
+    import { yearSize, num } from "@zpw/ui/utils.ts";
 
     let deuda: {
         base: string;
@@ -18,7 +18,7 @@
         daysInd: string;
         enjoyedDays: string;
         daysAnt: string;
-    } = {
+    } = $state({
         base: "",
         extras: "",
         isSemestral: false,
@@ -30,7 +30,7 @@
         daysInd: "",
         enjoyedDays: "",
         daysAnt: "",
-    };
+    });
 
     let resultado: null | {
         data: {
@@ -50,29 +50,29 @@
             lateness: number;
         };
         total: number;
-    } = null;
+    } = $state(null);
 
     onMount(() => {
-        const params = new URLSearchParams(window.location.search);
-        const fqParam = params.get("finiquito");
+        const parameters = new URLSearchParams(location.search);
+        const fqParameter = parameters.get("finiquito");
 
-        if (!fqParam) {
-            history.replaceState(null, "", window.location.pathname);
+        if (!fqParameter) {
+            history.replaceState(null, "", location.pathname);
             return;
         }
 
         try {
-            deuda = JSON.parse(decodeURIComponent(atob(fqParam)));
+            deuda = JSON.parse(decodeURIComponent(atob(fqParameter)));
         } catch (error) {
             console.error(error);
-            history.replaceState(null, "", window.location.pathname);
+            history.replaceState(null, "", location.pathname);
         }
     });
 
     function calculateLiquidation() {
         try {
-            const newParams = `?finiquito=${encodeURIComponent(btoa(JSON.stringify(deuda)))}`;
-            history.replaceState(null, "", newParams);
+            const newParameters = `?finiquito=${encodeURIComponent(btoa(JSON.stringify(deuda)))}`;
+            history.replaceState(null, "", newParameters);
 
             const now = new Date(deuda.end);
             const base = num(deuda.base);
@@ -126,12 +126,15 @@
                     sanctionDays,
                 },
                 result,
-                total: Object.values(result).reduce((curr, acc) => (curr += acc), 0),
+                total: Object.values(result).reduce(
+                    (current, accumulator) => (current += accumulator),
+                    0
+                ),
             };
 
             return;
-        } catch (e) {
-            alert("Error: " + e);
+        } catch (error) {
+            alert("Error: " + error);
         }
     }
 
@@ -168,7 +171,7 @@
         if (e.key !== "Enter") return;
         if (e.shiftKey) calculateLiquidation();
         else {
-            document.getElementById("is_bad")?.focus();
+            document.querySelector("#is_bad")?.focus();
         }
     }}>¿Las pagas extras son semestrales? (No marcar si son anuales, que es lo común)</Checkbox
 >
@@ -183,7 +186,7 @@
         if (e.key !== "Enter") return;
         if (e.shiftKey) calculateLiquidation();
         else {
-            document.getElementById("is_worse")?.focus();
+            document.querySelector("#is_worse")?.focus();
         }
     }}>¿Te tienen que dar una indemnización por tu terminación del contrato?</Checkbox
 >
@@ -198,7 +201,7 @@
         if (e.key !== "Enter") return;
         if (e.shiftKey) calculateLiquidation();
         else {
-            document.getElementById("sal_base")?.focus();
+            document.querySelector("#sal_base")?.focus();
         }
     }}>¿Te han avisado fuera de plazo?</Checkbox
 >
@@ -220,7 +223,7 @@
             if (e.key !== "Enter") return;
             if (e.shiftKey) calculateLiquidation();
             else {
-                document.getElementById("pagas_extra")!.focus();
+                document.querySelector("#pagas_extra")!.focus();
             }
         }}
     />
@@ -242,7 +245,7 @@
             if (e.key !== "Enter") return;
             if (e.shiftKey) calculateLiquidation();
             else {
-                document.getElementById("pagas_extra_days")!.focus();
+                document.querySelector("#pagas_extra_days")!.focus();
             }
         }}
     />
@@ -261,7 +264,7 @@
             if (e.key !== "Enter") return;
             if (e.shiftKey) calculateLiquidation();
             else {
-                document.getElementById("end_date")!.focus();
+                document.querySelector("#end_date")!.focus();
             }
         }}
     />
@@ -283,7 +286,7 @@
             if (e.key !== "Enter") return;
             if (e.shiftKey) calculateLiquidation();
             else {
-                document.getElementById("vac_days_enjoyed")!.focus();
+                document.querySelector("#vac_days_enjoyed")!.focus();
             }
         }}
     />
@@ -305,7 +308,7 @@
             if (e.key !== "Enter") return;
             if (e.shiftKey) calculateLiquidation();
             else {
-                document.getElementById("meses")!.focus();
+                document.querySelector("#meses")!.focus();
             }
         }}
     />
@@ -329,7 +332,7 @@
                 if (e.key !== "Enter") return;
                 if (e.shiftKey) calculateLiquidation();
                 else {
-                    document.getElementById("days_ind")!.focus();
+                    document.querySelector("#days_ind")!.focus();
                 }
             }}
         />
@@ -352,7 +355,7 @@
                 if (e.key !== "Enter") return;
                 if (e.shiftKey) calculateLiquidation();
                 else {
-                    document.getElementById("days_ant")!.focus();
+                    document.querySelector("#days_ant")!.focus();
                 }
             }}
         />

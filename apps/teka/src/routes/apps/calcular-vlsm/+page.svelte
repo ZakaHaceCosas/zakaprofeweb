@@ -1,12 +1,12 @@
 <script lang="ts">
     import { isValidIP } from "@zhc.js/string-utils";
     import { onMount } from "svelte";
-    import Button from "@zpw/ui/Button";
-    import Input from "@zpw/ui/Input";
-    import Table from "@zpw/ui/Table";
+    import Button from "@zpw/ui/Button.svelte";
+    import Input from "@zpw/ui/Input.svelte";
+    import Table from "@zpw/ui/Table.svelte";
 
-    let ipAddress = "";
-    let val:
+    let ipAddress = $state("");
+    let value:
         | null
         | {
               target: number;
@@ -17,23 +17,22 @@
               broadcastAddress: string;
               usable: [string, string];
               usableHosts: [number, string];
-          }[] = null;
-
-    let ranges: string[] = [""];
+          }[] = $state(null);
+    let ranges: string[] = $state([""]);
 
     onMount(() => {
-        if (!window.location.search) return;
+        if (!location.search) return;
 
-        const params = new URLSearchParams(window.location.search);
-        const iRanges = params.get("ranges") ?? "";
-        if (iRanges !== "") {
+        const parameters = new URLSearchParams(location.search);
+        const indexRanges = parameters.get("ranges") ?? "";
+        if (indexRanges !== "") {
             ranges = [];
-            iRanges.split(",").forEach((v) => (ranges = [...ranges, v]));
+            for (const v of indexRanges.split(",")) ranges = [...ranges, v];
         }
-        const ip = params.get("ip") ?? "";
+        const ip = parameters.get("ip") ?? "";
         ipAddress = decodeURIComponent(ip);
 
-        if (ip !== "" && ranges.length != 0) calculateVLSM();
+        if (ip !== "" && ranges.length > 0) calculateVLSM();
     });
 
     function handleInputChange(index: number, value: string) {
@@ -56,10 +55,10 @@
 
     function nextIpFromBroadcast(broadcast: string[]): string {
         const ip = broadcast.map(Number);
-        for (let i = 3; i >= 0; i--) {
-            ip[i]++;
-            if (ip[i] <= 255) break;
-            ip[i] = 0;
+        for (let index = 3; index >= 0; index--) {
+            ip[index]++;
+            if (ip[index] <= 255) break;
+            ip[index] = 0;
         }
         return ip.join(".");
     }
@@ -80,65 +79,64 @@
             prepare();
 
             let originalIpAddress = ipAddress;
-            val = [];
+            value = [];
 
-            ranges
+            for (const [index, range] of ranges
                 .map((r) => Number(r) + 2)
                 .sort((a, b) => b - a)
-                .forEach((range, idx) => {
-                    if (isNaN(range) || range < 2) throw `El rango ${idx} es inválido.`;
+                .entries()) {
+                if (Number.isNaN(range) || range < 2) throw `El rango ${index} es inválido.`;
 
-                    let pow = 0;
-                    while (Math.pow(2, pow) < range) pow++;
+                let pow = 0;
+                while (Math.pow(2, pow) < range) pow++;
 
-                    const newCidr = 32 - pow;
-                    const maskBin = "1".repeat(newCidr) + "0".repeat(32 - newCidr);
-                    const maskArr = [];
-                    for (let i = 0; i < 32; i += 8) {
-                        maskArr.push(maskBin.slice(i, i + 8));
-                    }
-                    const mask = maskArr.map((n) => Number("0b" + n).toString(10));
+                const newCidr = 32 - pow;
+                const maskBin = "1".repeat(newCidr) + "0".repeat(32 - newCidr);
+                const maskArray = [];
+                for (let index_ = 0; index_ < 32; index_ += 8) {
+                    maskArray.push(maskBin.slice(index_, index_ + 8));
+                }
+                const mask = maskArray.map((n) => Number("0b" + n).toString(10));
 
-                    const binIp = ipAddress
-                        .split(".")
-                        .map((n) => Number(n).toString(2).padStart(8, "0"));
+                const binIp = ipAddress
+                    .split(".")
+                    .map((n) => Number(n).toString(2).padStart(8, "0"));
 
-                    const networkBits = binIp.join("").slice(0, newCidr) + "0".repeat(32 - newCidr);
-                    const networkAddress: string[] = [];
-                    for (let i = 0; i < 32; i += 8) {
-                        networkAddress.push(
-                            Number("0b" + networkBits.slice(i, i + 8)).toString(10)
-                        );
-                    }
-                    const broadcastBits =
-                        binIp.join("").slice(0, newCidr) + "1".repeat(32 - newCidr);
-                    const broadcastAddress: string[] = [];
-                    for (let i = 0; i < 32; i += 8) {
-                        broadcastAddress.push(
-                            Number("0b" + broadcastBits.slice(i, i + 8)).toString(10)
-                        );
-                    }
+                const networkBits = binIp.join("").slice(0, newCidr) + "0".repeat(32 - newCidr);
+                const networkAddress: string[] = [];
+                for (let index = 0; index < 32; index += 8) {
+                    networkAddress.push(
+                        Number("0b" + networkBits.slice(index, index + 8)).toString(10)
+                    );
+                }
+                const broadcastBits = binIp.join("").slice(0, newCidr) + "1".repeat(32 - newCidr);
+                const broadcastAddress: string[] = [];
+                for (let index = 0; index < 32; index += 8) {
+                    broadcastAddress.push(
+                        Number("0b" + broadcastBits.slice(index, index + 8)).toString(10)
+                    );
+                }
 
-                    val!.push({
-                        target: range - 2,
-                        ipAddress: networkAddress.join("."),
-                        cidr: newCidr.toString(),
-                        networkAddress: networkAddress.join("."),
-                        broadcastAddress: broadcastAddress.join("."),
-                        usableHosts: [Math.pow(2, 32 - newCidr) - 2, `2^${32 - newCidr}`],
-                        usable: [
-                            `${networkAddress.slice(0, 3).join(".")}.${Number(networkAddress[3]) + 1}`,
-                            `${broadcastAddress.slice(0, 3).join(".")}.${Number(broadcastAddress[3]) - 1}`,
-                        ],
-                        mask: mask.join("."),
-                    });
-
-                    ipAddress = nextIpFromBroadcast(broadcastAddress);
+                value.push({
+                    target: range - 2,
+                    ipAddress: networkAddress.join("."),
+                    cidr: newCidr.toString(),
+                    networkAddress: networkAddress.join("."),
+                    broadcastAddress: broadcastAddress.join("."),
+                    usableHosts: [Math.pow(2, 32 - newCidr) - 2, `2^${32 - newCidr}`],
+                    usable: [
+                        `${networkAddress.slice(0, 3).join(".")}.${Number(networkAddress[3]) + 1}`,
+                        `${broadcastAddress.slice(0, 3).join(".")}.${Number(broadcastAddress[3]) - 1}`,
+                    ],
+                    mask: mask.join("."),
                 });
 
+                ipAddress = nextIpFromBroadcast(broadcastAddress);
+            }
+
             ipAddress = originalIpAddress;
-        } catch (e) {
-            alert(e);
+        } catch (error) {
+            alert(error);
         }
     }
 
@@ -170,7 +168,7 @@
     oninput={(e) => (ipAddress = e.currentTarget.value)}
     onkeydown={(e) => {
         if (e.key !== "Enter") return;
-        document.getElementById("rng-inp-0")?.focus();
+        document.querySelector("#rng-inp-0")?.focus();
     }}
     title="Introduce una IPv4, como 192.168.0.1"
     required
@@ -184,8 +182,10 @@
         <Input
             id={`rng-inp-${index}`}
             type="number"
-            bind:value={range}
-            oninput={(e) => handleInputChange(index, e.currentTarget.value)}
+            bind:value={ranges[index]}
+            oninput={(e) => {
+                handleInputChange(index, e.currentTarget.value);
+            }}
             onkeydown={(e) => {
                 if (e.key !== "Enter") return;
                 if (e.shiftKey) calculateVLSM();
@@ -201,8 +201,12 @@
             tail="w-full! flex-1 md:flex-6"
         />
 
-        <Button title="Eliminar este rango." tail="flex-1!" onclick={() => deleteRange(index)}
-            >Eliminar</Button
+        <Button
+            title="Eliminar este rango."
+            tail="flex-1!"
+            onclick={() => {
+                deleteRange(index);
+            }}>Eliminar</Button
         >
     </div>
 {/each}
@@ -231,11 +235,11 @@
     ¡Enlace copiado al portapapeles!
 </div>
 
-{#if val !== null}
+{#if value !== null}
     <br />
-    {#each val as range, idx (idx)}
+    {#each value as range, index (index)}
         <h2 class="font-mono!">
-            Rango {idx}
+            Rango {index}
             <span class="text-lg opacity-70">{range.target} dispositivos</span>
         </h2>
         <br />

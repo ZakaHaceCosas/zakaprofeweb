@@ -1,77 +1,43 @@
 {
-    "name": "zakaprofe",
-    "description": "Salvando tus notas",
-    "version": "4.1.0",
+    "name": "zakaprofeweb",
+    "version": "4.1.1",
     "private": true,
     "type": "module",
-    "workspaces": {
-        "packages": [
-            "apps/*",
-            "packages/*"
-        ],
-        "catalogs": {
-            "dev": {
-                "@eslint/compat": "^1.4.1",
-                "@eslint/js": "^9.39.4",
-                "@sveltejs/adapter-auto": "^6.1.1",
-                "@sveltejs/kit": "^2.59.1",
-                "@sveltejs/vite-plugin-svelte": "^6.2.4",
-                "@tailwindcss/vite": "^4.3.0",
-                "@types/bun": "^1.3.13",
-                "@types/node": "^24.12.3",
-                "eslint": "^9.39.4",
-                "eslint-config-prettier": "^10.1.8",
-                "eslint-plugin-svelte": "^3.17.1",
-                "globals": "^16.5.0",
-                "prettier": "^3.8.3",
-                "prettier-plugin-svelte": "^3.5.1",
-                "prettier-plugin-tailwindcss": "^0.7.4",
-                "svelte": "^5.55.5",
-                "svelte-check": "^4.4.8",
-                "tailwindcss": "^4.3.0",
-                "typescript": "^5.9.3",
-                "typescript-eslint": "^8.59.2",
-                "vercel": "^50.44.0",
-                "vite": "^7.3.3"
-            },
-            "dep": {
-                "@vercel/analytics": "^2.0.1",
-                "@2toad/profanity": "^3.3.0",
-                "@sveltejs/adapter-vercel": "^6.3.3",
-                "@zhc.js/number-utils": "^2.1.1",
-                "@zhc.js/string-utils": "^4.1.0",
-                "mathjs": "^15.2.0",
-                "chart.js": "^4.5.1"
-            }
-        }
-    },
+    "workspaces": [
+        "apps/*",
+        "packages/*"
+    ],
     "scripts": {
-        "format": "prettier --write .",
+        "dev:profe": "bun run --filter @zpw/profe dev",
+        "dev:teka": "bun run --filter @zpw/teka dev",
+        "build:all": "bun run --filter '*' build",
+        "pkg:add": "bun tools/deps.ts",
+        "ui:barrel": "bun tools/ui-barrel-export.ts",
         "lint": "eslint .",
-        "zpw:run": "bun tools/run.ts",
-        "zpw:chg": "bun tools/changelog.ts",
-        "zpw:fch": "bun tools/fetch.ts",
-        "zpw:img": "bun tools/images.ts",
-        "zpw:xml": "bun tools/sitemap.ts",
-        "zpw:upd": "bun tools/deps.ts",
-        "zpw:app": "bun tools/app-page-builder.ts",
-        "zpw:typ": "bun tools/ui-typegen.ts",
-        "commit": "bun zpw:fch && bun zpw:chg && bun zpw:app && bun zpw:xml && bun zpw:img"
-    },
-    "browserslist": {
-        "production": [
-            ">1%",
-            "not dead",
-            "last 3 versions",
-            "not op_mini all"
-        ],
-        "development": [
-            "last 1 chrome version",
-            "last 1 firefox version",
-            "last 1 safari version"
-        ]
+        "check": "bun run --filter '*' check",
+        "deploy:profe": "bun run --filter @zpw/profe deploy",
+        "deploy:teka": "bun run --filter @zpw/teka deploy",
+        "format": "prettier --w ."
     },
     "devDependencies": {
-        "svgo": "^4.0.1"
+        "@eslint/js": "^10.0.1",
+        "@types/node": "^26.6.6",
+        "bun-types": "^1.4.4",
+        "eslint": "^10.14.0",
+        "eslint-config-prettier": "^10.1.8",
+        "eslint-plugin-svelte": "^3.24.1",
+        "eslint-plugin-unicorn": "^79.0.0",
+        "globals": "^17.14.0",
+        "prettier": "^3.9.10",
+        "prettier-plugin-svelte": "^4.1.1",
+        "prettier-plugin-tailwindcss": "^0.8.1",
+        "svelte-eslint-parser": "^1.10.1",
+        "svgo": "^4.1.0",
+        "typescript-eslint": "^8.72.1"
+    },
+    "dependencies": {
+        "@sveltejs/adapter-cloudflare": "^8.0.2",
+        "@tailwindcss/vite": "^4.3.5",
+        "vite": "^8.3.6"
     }
 }

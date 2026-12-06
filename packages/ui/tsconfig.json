@@ -1,10 +1,12 @@
 {
-    "extends": "../../tsconfig.json",
     "compilerOptions": {
-        "paths": {},
+        "target": "ESNext",
+        "module": "ESNext",
         "moduleResolution": "bundler",
-        "target": "esnext",
-        "module": "esnext"
+        "strict": true,
+        "verbatimModuleSyntax": true,
+        "isolatedModules": true,
+        "skipLibCheck": true
     },
-    "include": ["src", "global.d.ts"]
+    "include": ["src"]
 }

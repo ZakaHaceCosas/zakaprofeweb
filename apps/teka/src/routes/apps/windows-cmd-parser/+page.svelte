@@ -1,12 +1,15 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import Button from "@zpw/ui/Button";
-    import Textarea from "@zpw/ui/Textarea";
+    import Button from "@zpw/ui/Button.svelte";
+    import Textarea from "@zpw/ui/Textarea.svelte";
     import { isBetween } from "@zhc.js/number-utils";
     import { validateAgainst } from "@zhc.js/string-utils";
 
-    type orClause = { or: [string, string]; basis: string };
-    type expr = {
+    interface orClause {
+        or: [string, string];
+        basis: string;
+    }
+    interface expression_ {
         utility: string;
         positionals: string[];
         switches: string[];
@@ -19,27 +22,27 @@
                   clears?: true;
                   exits?: number;
                   /**
-                   * 1 = help general
-                   * string = help de ese comando
-                   */
+                  1 = help general
+                  string = help de ese comando
+                  */
                   help?: 1 | string;
                   takes?: string;
                   /**
-                   * 1er arg = query
-                   *
-                   * 2do arg:
-                   * - 1 = busca lo que le viene del pipe
-                   * - string = busca en ese archivo
-                   */
+                  1er arg = query
+                  
+                  2do arg:
+                  - 1 = busca lo que le viene del pipe
+                  - string = busca en ese archivo
+                  */
                   finds?: [string, 1 | string];
                   dev?: string;
               };
-    };
+    }
     type op = "|" | "||" | ">>" | ">" | "&&" | "&" | "2>" | "2>>" | "1>";
-    let cmd = "";
-    let val: null | (expr | op | { comment: string })[][] = null;
+    let command = $state("");
+    let value: null | (expression_ | op | { comment: string })[][] = $state(null);
 
-    const knownUtils: Record<string, string> = {
+    const knownUtilities: Record<string, string> = {
         cd: "Cambiar directorio",
         dir: "Listar contenido de un directorio",
         cls: "Limpiar la pantalla",
@@ -91,58 +94,58 @@
     };
 
     onMount(() => {
-        if (!window.location.search) return;
+        if (!location.search) return;
 
-        const params = new URLSearchParams(window.location.search);
-        cmd = params.get("cmd") ?? "";
+        const parameters = new URLSearchParams(location.search);
+        command = parameters.get("cmd") ?? "";
 
-        if (cmd !== "") parseCMDs();
+        if (command !== "") parseCMDs();
     });
 
     /**
-     * TODO: Esto NO es suficiente, porque puedes tener cosas entre paréntesis y demás. No puedes partir, hay que hacer un analizador en condiciones, cosa que tengo que aprender a hacer...
-     * He hecho el 90% de este "parser" (el 10% es la IA haciendo esta función para soportar comillas y escapes), y me está hartando un poco. Ya veré cuando lo extraigo a su propio fichero y lo trabajo bien.
-     * @param command
-     */
+    TODO: Esto NO es suficiente, porque puedes tener cosas entre paréntesis y demás. No puedes partir, hay que hacer un analizador en condiciones, cosa que tengo que aprender a hacer...
+    He hecho el 90% de este "parser" (el 10% es la IA haciendo esta función para soportar comillas y escapes), y me está hartando un poco. Ya veré cuando lo extraigo a su propio fichero y lo trabajo bien.
+    @param command
+    */
     function splitCommand(command: string) {
         const operatorsRegex = /2>&1|2>>|2>|>>|&&|\|\||\||>|&/;
 
-        const args: string[] = [];
+        const arguments_: string[] = [];
         const operators: string[] = [];
 
         let current = "";
-        let inQuotes = false;
-        let escapeNext = false;
+        let isInQuotes = false;
+        let isEscapeNext = false;
 
-        for (let i = 0; i < command.length; i++) {
-            const char = command[i];
+        for (let index = 0; index < command.length; index++) {
+            const char = command[index];
 
-            if (escapeNext) {
+            if (isEscapeNext) {
                 current += char;
-                escapeNext = false;
+                isEscapeNext = false;
                 continue;
             }
 
             if (char === "^") {
-                escapeNext = true;
+                isEscapeNext = true;
                 continue;
             }
 
             if (char === '"') {
-                inQuotes = !inQuotes;
+                isInQuotes = !isInQuotes;
                 current += char;
                 continue;
             }
 
-            if (!inQuotes) {
-                const rest = command.slice(i);
+            if (!isInQuotes) {
+                const rest = command.slice(index);
 
-                const match = rest.match(operatorsRegex);
+                const match = operatorsRegex.exec(rest);
                 if (match && match.index === 0) {
-                    args.push(current);
+                    arguments_.push(current);
                     operators.push(match[0]);
                     current = "";
-                    i += match[0].length - 1;
+                    index += match[0].length - 1;
                     continue;
                 }
             }
@@ -150,60 +153,60 @@
             current += char;
         }
 
-        if (escapeNext) current += "^";
-        if (current) args.push(current);
+        if (isEscapeNext) current += "^";
+        if (current) arguments_.push(current);
 
-        return { args, operators };
+        return { args: arguments_, operators };
     }
 
     function parseCMDs() {
-        val = null;
-        history.replaceState(null, "", `?cmd=${encodeURIComponent(cmd)}`);
-        cmd.trim()
+        value = null;
+        history.replaceState(null, "", `?cmd=${encodeURIComponent(command)}`);
+        for (const v of command
+            .trim()
             .split("\n")
-            .map((s) => s.trim())
-            .forEach((v) => {
-                if (v == "") return;
-                if (!val) val = [];
-                if (v.startsWith("::"))
-                    val.push([
-                        {
-                            comment: v.slice(2).trim(),
+            .map((s) => s.trim())) {
+            if (v == "") continue;
+            if (!value) value = [];
+            if (v.startsWith("::"))
+                value.push([
+                    {
+                        comment: v.slice(2).trim(),
+                    },
+                ]);
+            else if (v.toLowerCase() == "@echo off") {
+                value.push([
+                    {
+                        positionals: [],
+                        switches: [],
+                        utility: "@echo off",
+                        prediction: {
+                            action: "Desactiva ECHO.",
                         },
-                    ]);
-                else if (v.toLowerCase() == "@echo off") {
-                    val.push([
-                        {
-                            positionals: [],
-                            switches: [],
-                            utility: "@echo off",
-                            prediction: {
-                                action: "Desactiva ECHO.",
-                            },
+                    },
+                ]);
+            } else if (v.toLowerCase() == "@echo on") {
+                value.push([
+                    {
+                        positionals: [],
+                        switches: [],
+                        utility: "@echo on",
+                        prediction: {
+                            action: "Activa ECHO.",
                         },
-                    ]);
-                } else if (v.toLowerCase() == "@echo on") {
-                    val.push([
-                        {
-                            positionals: [],
-                            switches: [],
-                            utility: "@echo on",
-                            prediction: {
-                                action: "Activa ECHO.",
-                            },
-                        },
-                    ]);
-                } else {
-                    const c = parseCMD(v);
-                    if (!c) return;
-                    val.push(c);
-                }
-            });
+                    },
+                ]);
+            } else {
+                const c = parseCMD(v);
+                if (!c) continue;
+                value.push(c);
+            }
+        }
     }
 
-    function parseCMD(baseCmd: string): (expr | op)[] | null {
+    function parseCMD(baseCommand: string): (expression_ | op)[] | null {
         try {
-            const command = baseCmd.trim();
+            const command = baseCommand.trim();
             if (command == "") return null;
 
             // hardcoding, sí señor
@@ -212,7 +215,7 @@
             // tendría que bajarme Cursor y poner a un agente a rellenar este y los demás objetos
             // es copiar y pegar la documentación de microsoft, no deberían alucinar mucho... ¿no?
             // TODO: hacer eso en otro momento
-            const switchesWithArgs: Record<string, Set<string>> = {
+            const switchesWithArguments: Record<string, Set<string>> = {
                 ping: new Set(["/n", "/l", "/w", "/i", "/f"]),
                 dir: new Set(["/o", "/t"]),
                 taskkill: new Set(["/pid", "/im", "/fi"]),
@@ -222,12 +225,12 @@
             };
 
             const { args, operators } = splitCommand(command);
-            const preparation: (expr | op)[] = [];
+            const preparation: (expression_ | op)[] = [];
 
-            args.forEach((_, i) => {
+            for (const [index, _] of args.entries()) {
                 if (_ === "") {
-                    if (operators[i]) preparation.push(operators[i] as op);
-                    return;
+                    if (operators[index]) preparation.push(operators[index] as op);
+                    continue;
                 }
                 // este regex no es mio
                 const tokens = _.match(/"[^"]*"|\S+/g) ?? [];
@@ -235,32 +238,33 @@
                 const positionals: string[] = [];
                 const switches: string[] = [];
 
-                for (let j = 1; j < tokens.length; j++) {
-                    const acceptsArg = switchesWithArgs[utility]?.has(tokens[j]) ?? false;
-                    const next = tokens[j + 1];
+                for (let index_ = 1; index_ < tokens.length; index_++) {
+                    const isAcceptsArgument =
+                        switchesWithArguments[utility]?.has(tokens[index_]) ?? false;
+                    const next = tokens[index_ + 1];
 
-                    if (tokens[j].startsWith("/")) {
-                        if (acceptsArg && next !== undefined && !next.startsWith("/")) {
-                            switches.push(`${tokens[j]} ${next}`);
-                            j++;
+                    if (tokens[index_].startsWith("/")) {
+                        if (isAcceptsArgument && next !== undefined && !next.startsWith("/")) {
+                            switches.push(`${tokens[index_]} ${next}`);
+                            index_++;
                         } else {
-                            switches.push(tokens[j]);
+                            switches.push(tokens[index_]);
                         }
                     } else {
-                        positionals.push(tokens[j]);
+                        positionals.push(tokens[index_]);
                     }
                 }
 
                 preparation.push(
-                    predictExit({ utility, positionals, switches }, operators[i - 1] == "|")
+                    predictExit({ utility, positionals, switches }, operators[index - 1] == "|")
                 );
-                if (operators[i]) preparation.push(operators[i] as op);
-            });
+                if (operators[index]) preparation.push(operators[index] as op);
+            }
 
             if (typeof preparation.at(-1) == "string") throw "Comando incompleto.";
             return preparation;
-        } catch (e) {
-            alert(e);
+        } catch (error) {
+            alert(error);
             return null; // TODO: devolver algo tipo {err: x} para mostrar en UI
         }
     }
@@ -293,7 +297,10 @@
         return [colors[code[0]], colors[code[1]]];
     }
 
-    function predictExit(expression: Omit<expr, "prediction">, wasPiped: boolean): expr {
+    function predictExit(
+        expression: Omit<expression_, "prediction">,
+        wasPiped: boolean
+    ): expression_ {
         const { utility, positionals, switches } = expression;
 
         switch (utility) {
@@ -471,14 +478,22 @@
 
             case "dir": {
                 const target = positionals[0] ?? ".";
-                const bare = switches.includes("/b");
-                const wide = switches.includes("/w");
-                const recursive = switches.includes("/s");
+                const isBare = switches.includes("/b");
+                const isWide = switches.includes("/w");
+                const isRecursive = switches.includes("/s");
 
                 const lastSegment = target.split(/[\\/]/).pop() ?? "";
                 const hasGlob = lastSegment.includes("*") || lastSegment.includes("?");
                 const dirPath = hasGlob
-                    ? target.substring(0, target.length - lastSegment.length) || "."
+                    ? target.slice(
+                          0,
+                          Math.max(
+                              0,
+                              target.length - lastSegment.length === undefined
+                                  ? Infinity
+                                  : target.length - lastSegment.length
+                          )
+                      ) || "."
                     : target;
                 const pattern = hasGlob ? lastSegment : "*";
 
@@ -486,9 +501,9 @@
                     ? `Imprime (si existe "${dirPath}") los archivos que coincidan con "${pattern}"`
                     : `Imprime el contenido de "${dirPath}"`;
 
-                if (recursive) action += `, incluyendo subdirectorios de forma recursiva`;
-                if (bare) action += `. Formato: solo nombres de archivo, sin cabecera`;
-                else if (wide) action += `. Formato: nombres en columnas anchas`;
+                if (isRecursive) action += `, incluyendo subdirectorios de forma recursiva`;
+                if (isBare) action += `. Formato: solo nombres de archivo, sin cabecera`;
+                else if (isWide) action += `. Formato: nombres en columnas anchas`;
 
                 return { ...expression, prediction: { action } };
             }
@@ -534,7 +549,7 @@
                         },
                     };
                 if (positionals[0].includes("=")) {
-                    const [name] = positionals[0].split("=");
+                    const [name] = positionals[0].split("=", 1);
                     return {
                         ...expression,
                         prediction: {
@@ -558,12 +573,12 @@
                             err: "Falta un argumento. ¿A quién haces la petición?",
                         },
                     };
-                const count = switches.find((s) => s.startsWith("/n"))?.split(" ")[1] ?? "4";
-                const continuous = switches.includes("/t");
+                const count = switches.find((s) => s.startsWith("/n"))?.split(" ", 2)[1] ?? "4";
+                const isContinuous = switches.includes("/t");
                 return {
                     ...expression,
                     prediction: {
-                        action: continuous
+                        action: isContinuous
                             ? `Envía paquetes continuamente a «${positionals[0]}» hasta que se interrumpa`
                             : `Envía ${count} paquetes a «${positionals[0]}» e imprime estadísticas de latencia`,
                     },
@@ -620,7 +635,7 @@
             }
 
             case "title": {
-                if (positionals.length == 0) {
+                if (positionals.length === 0) {
                     return {
                         ...expression,
                         prediction: {
@@ -637,7 +652,7 @@
             }
 
             case "color": {
-                if (positionals.length == 0) {
+                if (positionals.length === 0) {
                     return {
                         ...expression,
                         prediction: {
@@ -677,15 +692,16 @@
                 return {
                     ...expression,
                     prediction: {
-                        action: positionals.length
-                            ? `Mostrará el árbol de directorios de ${positionals[0]}`
-                            : "Mostrará el árbol del directorio actual.",
+                        action:
+                            positionals.length > 0
+                                ? `Mostrará el árbol de directorios de ${positionals[0]}`
+                                : "Mostrará el árbol del directorio actual.",
                     },
                 };
             }
 
             case "find": {
-                if (positionals.length == 0)
+                if (positionals.length === 0)
                     return {
                         ...expression,
                         prediction: {
@@ -723,24 +739,25 @@
                 };
             }
 
-            default:
+            default: {
                 return { ...expression, prediction: null };
+            }
         }
     }
 
-    function isStringToEvalEnvVariable(str: string) {
-        return str.startsWith("%") && str.endsWith("%") && !str.includes(" ");
+    function isStringToEvalEnvironmentVariable(string_: string) {
+        return string_.startsWith("%") && string_.endsWith("%") && !string_.includes(" ");
     }
 
-    function formatStringToEvalEnvVariable(str: string, low: boolean = false) {
-        return isStringToEvalEnvVariable(str)
-            ? `${low ? "l" : "L"}a variable de entorno «${str.slice(1, -1)}»`
-            : str;
+    function formatStringToEvalEnvironmentVariable(string_: string, low = false) {
+        return isStringToEvalEnvironmentVariable(string_)
+            ? `${low ? "l" : "L"}a variable de entorno «${string_.slice(1, -1)}»`
+            : string_;
     }
 
     function share() {
         navigator.clipboard.writeText(
-            `https://teka.zhc.es/apps/windows-cmd-parser?cmd=${encodeURIComponent(cmd)}`
+            `https://teka.zhc.es/apps/windows-cmd-parser?cmd=${encodeURIComponent(command)}`
         );
     }
 </script>
@@ -768,8 +785,8 @@
 <br />
 <Textarea
     id="cmd"
-    bind:value={cmd}
-    oninput={(e) => (cmd = e.currentTarget.value)}
+    bind:value={command}
+    oninput={(e) => (command = e.currentTarget.value)}
     onkeydown={(e) => {
         if (e.key !== "Enter") return;
         parseCMDs();
@@ -797,10 +814,10 @@
     ¡Enlace copiado al portapapeles!
 </div>
 
-{#if val !== null}
+{#if value !== null}
     <br />
-    {#each val as expression, idx (idx)}
-        <h3 class="opacity-50">Línea {idx + 1}</h3>
+    {#each value as expression, index (index)}
+        <h3 class="opacity-50">Línea {index + 1}</h3>
         {#if expression.some((v) => typeof v != "string" && !("comment" in v) && v.prediction && "err" in v.prediction)}
             <div class="mt-2 bg-red-700 p-4 text-white">
                 <b
@@ -810,7 +827,7 @@
             </div>
             <br />
         {/if}
-        {#each expression as c, idx (idx)}
+        {#each expression as c, index (index)}
             {#if typeof c == "string"}
                 <p>
                     <b
@@ -832,8 +849,8 @@
                 >
             {:else}
                 <div class="flex flex-row gap-4">
-                    {#if c.utility in knownUtils}
-                        <abbr title={knownUtils[c.utility]}>
+                    {#if c.utility in knownUtilities}
+                        <abbr title={knownUtilities[c.utility]}>
                             <h2 class="font-mono!">
                                 {c.utility}
                             </h2>
@@ -844,8 +861,8 @@
                         </h2>
                     {/if}
                     <h2 class="font-mono!">
-                        {#each c.positionals as p, i (i)}
-                            {#if isStringToEvalEnvVariable(p)}
+                        {#each c.positionals as p, index_ (index_)}
+                            {#if isStringToEvalEnvironmentVariable(p)}
                                 <abbr
                                     title={`Variable de entorno «${p.slice(1, -1)}»`}
                                     class="font-mono! opacity-70">{p}</abbr
@@ -856,7 +873,7 @@
                         {/each}
                     </h2>
                     <h2 class="font-mono!">
-                        {#each c.switches as p, i (i)}
+                        {#each c.switches as p, index_ (index_)}
                             <span class="font-mono! font-light opacity-50">{p}</span>{" "}
                         {/each}
                     </h2>
@@ -905,7 +922,10 @@
                         <div class="mt-2 bg-slate-700 p-4 font-mono text-white">
                             {#if typeof c.prediction.prints == "string"}
                                 Imprime <b
-                                    >{formatStringToEvalEnvVariable(c.prediction.prints, true)}</b
+                                    >{formatStringToEvalEnvironmentVariable(
+                                        c.prediction.prints,
+                                        true
+                                    )}</b
                                 >
                                 a la salida estándar.<br />
                             {:else}
@@ -922,7 +942,7 @@
                             {/if}
                         </div>
                     {/if}
-                {:else if typeof expression[idx - 1] == "string" && [">", ">>"].includes(expression[idx - 1] as string)}
+                {:else if typeof expression[index - 1] == "string" && [">", ">>"].includes(expression[index - 1] as string)}
                     <div class="mt-2 bg-teal-800 p-4 font-mono text-white">
                         Esto de arriba es la ruta a un fichero que se creará/(sobre)escribirá con la
                         salida del comando anterior.

@@ -1,6 +1,6 @@
 <script lang="ts">
-    import { ZTVDs } from "$lib/db";
-    import Home from "@zpw/ui/global/Home";
+    import { ZTVDs } from "#lib/db.ts";
+    import Home from "@zpw/ui/global/Home.svelte";
     // todo: mejorar las desc
 </script>
 

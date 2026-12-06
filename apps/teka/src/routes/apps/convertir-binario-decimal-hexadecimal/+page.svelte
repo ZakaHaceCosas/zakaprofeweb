@@ -1,21 +1,21 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import Button from "@zpw/ui/Button";
-    import Input from "@zpw/ui/Input";
+    import Button from "@zpw/ui/Button.svelte";
+    import Input from "@zpw/ui/Input.svelte";
 
-    let bin = "";
-    let dec = "";
-    let hex = "";
+    let bin = $state("");
+    let dec = $state("");
+    let hex = $state("");
 
     onMount(() => {
-        if (!window.location.search) return;
+        if (!location.search) return;
 
-        const params = new URLSearchParams(window.location.search);
-        const val = params.get("val") ?? "";
+        const parameters = new URLSearchParams(location.search);
+        const value = parameters.get("val") ?? "";
 
-        if (val === "" || isNaN(Number(val))) return;
+        if (value === "" || Number.isNaN(Number(value))) return;
 
-        handleInputChange(2, val);
+        handleInputChange(2, value);
     });
 
     function handleInputChange(field: 1 | 2 | 3, value: string) {
@@ -64,8 +64,8 @@
         bind:value={bin}
         oninput={(e) => {
             handleInputChange(1, e.currentTarget.value);
-            const newParams = `?val=${dec}`;
-            history.replaceState(null, "", newParams);
+            const newParameters = `?val=${dec}`;
+            history.replaceState(null, "", newParameters);
         }}
         title="Número binario"
         required
@@ -78,8 +78,8 @@
         bind:value={dec}
         oninput={(e) => {
             handleInputChange(2, e.currentTarget.value);
-            const newParams = `?val=${dec}`;
-            history.replaceState(null, "", newParams);
+            const newParameters = `?val=${dec}`;
+            history.replaceState(null, "", newParameters);
         }}
         title="Número decimal"
         required
@@ -92,8 +92,8 @@
         bind:value={hex}
         oninput={(e) => {
             handleInputChange(3, e.currentTarget.value);
-            const newParams = `?val=${dec}`;
-            history.replaceState(null, "", newParams);
+            const newParameters = `?val=${dec}`;
+            history.replaceState(null, "", newParameters);
         }}
         title="Número hexadecimal"
         required
@@ -107,13 +107,13 @@
 
 {#if !(bin === "" || dec === "" || hex === "")}
     <br />
-    {#if bin !== bin.replace(/[^10]/g, "") && bin !== "NaN"}
+    {#if bin !== bin.replaceAll(/[^10]/g, "") && bin !== "NaN"}
         <p style="color: red!important">
             Oye, genio, que en binario solo puedes poner unos y ceros.
         </p>
         <br />
     {/if}
-    {#if hex !== hex.replace(/[^0123456789AaBbCcDdEeFf]/g, "") && hex !== "NaN"}
+    {#if hex !== hex.replaceAll(/[^0123456789AaBbCcDdEeFf]/g, "") && hex !== "NaN"}
         <p style="color: red!important">
             Oye, genio, que en hexadecimal solo puedes poner del 0 al 9 y de la A a la F.
         </p>

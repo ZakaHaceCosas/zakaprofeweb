@@ -1,61 +1,35 @@
 {
-    "name": "@zpw/web-teka",
-    "description": "Salvando tus notas",
-    "version": "4.0.0",
+    "name": "@zpw/teka",
+    "description": "Teknología que entiendes",
     "private": true,
     "type": "module",
     "scripts": {
-        "dev": "vite dev",
-        "build": "vite build",
-        "preview": "vite preview",
-        "prepare": "svelte-kit sync || echo ''",
-        "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-        "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch"
+      "dev": "vite dev",
+      "build": "vite build",
+      "preview": "wrangler dev .svelte-kit/cloudflare/_worker.js",
+      "prepare": "svelte-kit sync || echo ''",
+      "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+      "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+      "cf-typegen": "wrangler types"
     },
     "devDependencies": {
-        "@eslint/compat": "catalog:dev",
-        "@eslint/js": "catalog:dev",
-        "@sveltejs/adapter-auto": "catalog:dev",
-        "@sveltejs/kit": "catalog:dev",
-        "@sveltejs/vite-plugin-svelte": "catalog:dev",
-        "@tailwindcss/vite": "catalog:dev",
-        "@types/bun": "catalog:dev",
-        "@types/node": "catalog:dev",
-        "eslint": "catalog:dev",
-        "eslint-config-prettier": "catalog:dev",
-        "eslint-plugin-svelte": "catalog:dev",
-        "globals": "catalog:dev",
-        "prettier": "catalog:dev",
-        "prettier-plugin-svelte": "catalog:dev",
-        "prettier-plugin-tailwindcss": "catalog:dev",
-        "svelte": "catalog:dev",
-        "svelte-check": "catalog:dev",
-        "tailwindcss": "catalog:dev",
-        "typescript": "catalog:dev",
-        "typescript-eslint": "catalog:dev",
-        "vercel": "catalog:dev",
-        "vite": "catalog:dev"
+        "@sveltejs/adapter-auto": "^8.0.0",
+        "@sveltejs/kit": "^3.0.0",
+        "@sveltejs/vite-plugin-svelte": "^7.2.0",
+        "@tailwindcss/vite": "^4.3.0",
+        "svelte": "^5.56.7",
+        "svelte-check": "^4.6.0",
+        "tailwindcss": "^4.3.0",
+        "typescript": "^6.0.3",
+        "vite": "^8.3.0"
     },
     "dependencies": {
-        "@2toad/profanity": "catalog:dep",
-        "@sveltejs/adapter-vercel": "catalog:dep",
-        "@zhc.js/number-utils": "catalog:dep",
-        "@zhc.js/string-utils": "catalog:dep",
-        "@vercel/analytics": "catalog:dep",
-        "@zpw/ui": "workspace:*",
-        "mathjs": "catalog:dep"
+        "@zhc.js/number-utils": "^2.1.1",
+        "@zhc.js/string-utils": "^4.1.0",
+        "@zpw/ui": "workspace:*"
     },
-    "browserslist": {
-        "production": [
-            ">1%",
-            "not dead",
-            "last 3 versions",
-            "not op_mini all"
-        ],
-        "development": [
-            "last 1 chrome version",
-            "last 1 firefox version",
-            "last 1 safari version"
-        ]
+    "imports": {
+        "#lib": "./src/lib/index.js",
+        "#lib/*": "./src/lib/*"
     }
 }

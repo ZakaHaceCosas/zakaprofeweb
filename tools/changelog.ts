@@ -1,12 +1,12 @@
+import { version } from "../package.json";
 import { $, markdown, file } from "bun";
 
-console.log(Bun.color("blue", "ansi"), "===> Actualización del CHANGELOG markup", "\x1b[0m");
+console.log(Bun.color("blue", "ansi"), "===> Actualización del CHANGELOG markup", "\u{1B}[0m");
 
-await $`bun prettier --w .`.then(() => console.log("Empezando..."));
+await $`bun prettier --w .`;
+console.log("Empezando…");
 
-let verDate: string | null = null;
-
-async function main(app: "profe" | "teka") {
+async function main(app: "profe" | "teka"): Promise<[string, string]> {
     const tag = app === "profe" ? "[ZPW/PROFE]" : "[ZPW/TEKA]";
     const excludeTag = app === "profe" ? "[ZPW/TEKA]" : "[ZPW/PROFE]";
 
@@ -42,43 +42,44 @@ async function main(app: "profe" | "teka") {
         .replaceAll(/\[([^\]]+)\]/g, "<code class='text-(--accent)!'>[$1]</code>")
         .replace("<hr />", "");
 
-    if (!verDate)
-        verDate = markup.split("\n")[2].replaceAll("(--accent)", "").split("(")[1].split(")")[0];
+    const localVersionDate = markup
+        .split("\n", 3)[2]
+        .replaceAll("(--accent)", "")
+        .split("(", 2)[1]
+        .split(")", 1)[0];
 
     const codeFile = file(`apps/${app}/src/routes/changelog/+page.svelte`);
     const lines = (await codeFile.text()).split("\n");
-    const startIdx = lines.findIndex((s) => s.trim().startsWith("<!--#CHG-->"));
-    const endIdx = lines.findIndex((s) => s.trim().startsWith("<!--CHG#-->"));
+    const startIndex = lines.findIndex((s) => s.trimStart().startsWith("<!--#CHG-->"));
+    const endIndex = lines.findIndex((s) => s.trimStart().startsWith("<!--CHG#-->"));
     const newLines = [
-        ...lines.slice(0, startIdx + 1),
+        ...lines.slice(0, startIndex + 1),
         ...markup.trim().split("\n").slice(2),
-        ...lines.slice(endIdx),
+        ...lines.slice(endIndex),
     ];
     await codeFile.write(newLines.join("\n"));
 
-    return markup;
+    return [localVersionDate, markup];
 }
 
-await main("profe");
+const out = await main("profe");
 await main("teka");
 
-const footerFile = file("packages/ui/src/global/Layout.svelte");
+const footerFile = file("packages/ui/src/lib/global/Layout.svelte");
 const footerLines = (await footerFile.text()).split("\n");
-const footerLineStartIdx = footerLines.findIndex((s) =>
-    s.trim().startsWith('<p class="md:flex-2 md:text-end">')
+const footerLineStartIndex = footerLines.findIndex((s) =>
+    s.trimStart().startsWith('<p class="md:flex-2 md:text-end">')
 );
-const ver = JSON.parse(await file(`./package.json`).text())["version"];
 const newFooterLines = [
-    ...footerLines.slice(0, footerLineStartIdx),
-    `<p class="md:flex-2 md:text-end"><b>ZakaProfe WEB v${ver} (${verDate})</b> · <a href="/changelog" class="underline">¿Qué hay de nuevo en esta versión?</a> · <a href="#top" onclick={() => (document.getElementById("bugs-modal") as HTMLDialogElement).showModal()} class="underline">Reportar un fallo</a></p>`,
-    ...footerLines.slice(footerLineStartIdx + 10),
+    ...footerLines.slice(0, footerLineStartIndex),
+    `<p class="md:flex-2 md:text-end"><b>ZakaProfe WEB v${version} (${out[0]})</b> · <a href="/changelog" class="underline">¿Qué hay de nuevo en esta versión?</a> · <a href="#top" onclick={() => (document.getElementById("bugs-modal") as HTMLDialogElement).showModal()} class="underline">Reportar un fallo</a></p>`,
+    ...footerLines.slice(footerLineStartIndex + 10),
 ];
 await footerFile.write(newFooterLines.join("\n"));
 
-await $`bun prettier --w .`.then(() =>
-    console.log(
-        Bun.color("lightgreen", "ansi"),
-        "¡OK! Actualización del CHANGELOG markup",
-        "\x1b[0m"
-    )
+await $`bun prettier --w .`;
+console.log(
+    Bun.color("lightgreen", "ansi"),
+    "¡OK! Actualización del CHANGELOG markup",
+    "\u{1B}[0m"
 );

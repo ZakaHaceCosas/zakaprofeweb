@@ -1,7 +1,7 @@
 <svelte:options runes={true} />
 
 <script lang="ts">
-    import CardLink from "@zpw/ui/CardLink";
+    import CardLink from "@zpw/ui/CardLink.svelte";
 </script>
 
 <svelte:head>
@@ -22,7 +22,9 @@
     >
     Haz
     <a
-        onclick={() => (document.getElementById("bugs-modal") as HTMLDialogElement).showModal()}
+        onclick={() => {
+            document.querySelector("#bugs-modal")!.showModal();
+        }}
         href="#top"
         class="underline"
         title="Ir a la sección de contacto de la página de inicio">clic aquí para ello</a

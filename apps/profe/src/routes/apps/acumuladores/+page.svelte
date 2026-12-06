@@ -1,10 +1,11 @@
 <script lang="ts">
     import { evaluate } from "mathjs";
-    import Core from "@zpw/ui/app/Core";
-    import type { ParameterValueObject } from "@zpw/types/types";
+    import Core from "@zpw/ui/app/Core.svelte";
+    import type { ParameterValueObject } from "@zpw/ui/utils.ts";
     import { validateAgainst } from "@zhc.js/string-utils";
+    import { replaceState } from "$app/navigation";
 
-    let res = $state<string | null>(null);
+    let result = $state<string | null>(null);
     let values = $state<{
         expr: string;
         nVal: string;
@@ -17,8 +18,8 @@
         op: "",
     });
 
-    function method(params: ParameterValueObject) {
-        const { op, nVal, iVal, expr } = params;
+    function method(parameters: ParameterValueObject) {
+        const { op, nVal, iVal, expr } = parameters;
         if (!op) throw "No se especificó un tipo de operador (sumatorio o productorio).";
         if (!validateAgainst(op, ["∑", "∏"]))
             throw "El operador especificado no es válido. Posiblemente un error de la página.";
@@ -27,22 +28,26 @@
         if (!expr || typeof expr != "string") throw "No se dió una expresión válida.";
         const expression = (v: number) => evaluate(expr.replace("i", v.toString()));
         const n = Number(nVal);
-        const i = Number(iVal);
-        let acc = op == "∑" ? 0 : 1;
-        for (let i2 = Number(i); i2 <= n; i2++) {
-            if (op == "∑") acc += expression(i2);
-            else acc *= expression(i2);
+        const index = Number(iVal);
+        let accumulator = op == "∑" ? 0 : 1;
+        for (let index2 = index; index2 <= n; index2++) {
+            if (op == "∑") accumulator += expression(index2);
+            else accumulator *= expression(index2);
         }
-        res = acc.toString();
+        result = accumulator.toString();
     }
 </script>
 
 <Core
     channel="profe"
     bind:values
+    {replaceState}
     {method}
     params={[
         [
+            {
+                direction: "hor",
+            },
             {
                 key: "op",
                 type: "select",
@@ -87,7 +92,7 @@
     }}
 >
     {#snippet result()}
-        {#if res != null}
+        {#if res != undefined}
             <div
                 class="mx-auto flex flex-row items-center justify-center gap-4 font-serif text-5xl text-(--accent)"
             >

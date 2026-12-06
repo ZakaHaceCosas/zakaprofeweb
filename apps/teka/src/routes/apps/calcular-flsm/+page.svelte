@@ -1,13 +1,13 @@
 <script lang="ts">
     import { isValidIP } from "@zhc.js/string-utils";
     import { onMount } from "svelte";
-    import Button from "@zpw/ui/Button";
-    import Input from "@zpw/ui/Input";
-    import Table from "@zpw/ui/Table";
+    import Button from "@zpw/ui/Button.svelte";
+    import Input from "@zpw/ui/Input.svelte";
+    import Table from "@zpw/ui/Table.svelte";
     import { isBetween } from "@zhc.js/number-utils";
 
-    let ipAddress = "";
-    let val:
+    let ipAddress = $state("");
+    let value:
         | null
         | {
               ipAddress: string;
@@ -17,18 +17,18 @@
               broadcastAddress: string;
               usable: [string, string];
               usableHosts: [number, string];
-          }[] = null;
-    let ranges: string = "";
+          }[] = $state(null);
+    let ranges = $state("");
 
     onMount(() => {
-        if (!window.location.search) return;
+        if (!location.search) return;
 
-        const params = new URLSearchParams(window.location.search);
-        const iRanges = (params.get("ranges") ?? "").trim();
-        if (iRanges !== "") {
-            ranges = iRanges;
+        const parameters = new URLSearchParams(location.search);
+        const indexRanges = (parameters.get("ranges") ?? "").trim();
+        if (indexRanges !== "") {
+            ranges = indexRanges;
         }
-        const ip = params.get("ip") ?? "";
+        const ip = parameters.get("ip") ?? "";
         ipAddress = decodeURIComponent(ip);
 
         if (ip !== "" && ranges != "") calculateFLSM();
@@ -36,45 +36,45 @@
 
     function nextIpFromBroadcast(broadcast: string[]): string {
         const ip = broadcast.map(Number);
-        for (let i = 3; i >= 0; i--) {
-            ip[i]++;
-            if (ip[i] <= 255) break;
-            ip[i] = 0;
+        for (let index = 3; index >= 0; index--) {
+            ip[index]++;
+            if (ip[index] <= 255) break;
+            ip[index] = 0;
         }
         return ip.join(".");
     }
 
     function calculateFLSM() {
         try {
-            const [ip, _cidr] = ipAddress.split("/");
+            const [ip, _cidr] = ipAddress.split("/", 2);
 
             if (!ip || !_cidr || !isValidIP(ip))
                 throw "La IP con CIDR no está bien escrita o no es válida.";
             const cidr = Number(_cidr);
-            if (isNaN(cidr))
+            if (Number.isNaN(cidr))
                 throw "El CIDR no parece un número (se te habrá colado alguna letra o algo que sobra).";
             if (!isBetween(cidr, 0, 32)) throw "El CIDR debería estar entre 0 y 32.";
             const rangeCnt = Number(ranges);
-            if (isNaN(rangeCnt))
+            if (Number.isNaN(rangeCnt))
                 throw "El número de rangos debería ser eso, un número; es otra cosa.";
 
             let originalIpAddress = ipAddress;
-            val = [];
+            value = [];
 
             let pow = 0;
 
-            for (let i = 0; i < rangeCnt; i++) {
+            for (let index = 0; index < rangeCnt; index++) {
                 while (Math.pow(2, pow) < rangeCnt) pow++;
             }
 
-            for (let j = 0; j < rangeCnt; j++) {
+            for (let index = 0; index < rangeCnt; index++) {
                 const newCidr = cidr + pow;
                 const maskBin = "1".repeat(newCidr) + "0".repeat(32 - newCidr);
-                const maskArr = [];
-                for (let i = 0; i < 32; i += 8) {
-                    maskArr.push(maskBin.slice(i, i + 8));
+                const maskArray = [];
+                for (let index_ = 0; index_ < 32; index_ += 8) {
+                    maskArray.push(maskBin.slice(index_, index_ + 8));
                 }
-                const mask = maskArr.map((n) => Number("0b" + n).toString(10));
+                const mask = maskArray.map((n) => Number("0b" + n).toString(10));
 
                 const binIp = ipAddress
                     .split(".")
@@ -82,18 +82,20 @@
 
                 const networkBits = binIp.join("").slice(0, newCidr) + "0".repeat(32 - newCidr);
                 const networkAddress: string[] = [];
-                for (let i = 0; i < 32; i += 8) {
-                    networkAddress.push(Number("0b" + networkBits.slice(i, i + 8)).toString(10));
+                for (let index = 0; index < 32; index += 8) {
+                    networkAddress.push(
+                        Number("0b" + networkBits.slice(index, index + 8)).toString(10)
+                    );
                 }
                 const broadcastBits = binIp.join("").slice(0, newCidr) + "1".repeat(32 - newCidr);
                 const broadcastAddress: string[] = [];
-                for (let i = 0; i < 32; i += 8) {
+                for (let index = 0; index < 32; index += 8) {
                     broadcastAddress.push(
-                        Number("0b" + broadcastBits.slice(i, i + 8)).toString(10)
+                        Number("0b" + broadcastBits.slice(index, index + 8)).toString(10)
                     );
                 }
 
-                val!.push({
+                value.push({
                     ipAddress: networkAddress.join("."),
                     cidr: newCidr.toString(),
                     networkAddress: networkAddress.join("."),
@@ -110,8 +112,8 @@
             }
 
             ipAddress = originalIpAddress;
-        } catch (e) {
-            alert(e);
+        } catch (error) {
+            alert(error);
         }
     }
 
@@ -147,7 +149,7 @@
             if (e.key !== "Enter") return;
             history.replaceState(null, "", `?ip=${encodeURIComponent(ipAddress)}&ranges=${ranges}`);
             if (e.shiftKey) calculateFLSM();
-            else document.getElementById("rngInput")?.focus();
+            else document.querySelector("#rngInput")?.focus();
         }}
         title="Introduce una IPv4 con CIDR, como 192.168.0.1/24"
         required
@@ -190,10 +192,10 @@
     ¡Enlace copiado al portapapeles!
 </div>
 
-{#if val !== null}
+{#if value !== null}
     <br />
-    {#each val as range, rangeIdx (rangeIdx)}
-        <h2>Rango #{rangeIdx}</h2>
+    {#each value as range, rangeIndex (rangeIndex)}
+        <h2>Rango #{rangeIndex}</h2>
         <br />
         <Table
             keys={["Propiedad", "Valor"]}

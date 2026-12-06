@@ -1,30 +1,33 @@
 <script lang="ts">
-    /* eslint-disable @typescript-eslint/no-unused-vars */
-    import { type ParameterValueObject } from "@zpw/types/types";
-    import Core from "@zpw/ui/app/Core";
+    import Core from "@zpw/ui/app/Core.svelte";
     import { replaceState } from "$app/navigation";
+    import type { ParameterValueObject } from "@zpw/ui/utils.ts";
 
     type Clase = [boolean, boolean, boolean];
-    type Usuario = {
+    interface Usuario {
         nombre: string;
         pertenencia: "u" | "g" | "o";
-    };
+    }
 
-    type Clases = {
+    interface Clases {
         users: Clase;
         group: Clase;
         other: Clase;
-    };
+    }
 
     type Principio =
         | {
               base: ReturnType<typeof formatearPermisos>;
-              /** Si es `null` el obj un perm simple, si no, esto es la clase de la UMASK. */
+              /**
+              Si es `null` el obj un perm simple, si no, esto es la clase de la UMASK.
+              */
               acl: null;
           }
         | {
               base: ReturnType<typeof formatearPermisos>;
-              /** Si es `null` el obj un perm simple, si no, esto es la clase de la UMASK. */
+              /**
+              Si es `null` el obj un perm simple, si no, esto es la clase de la UMASK.
+              */
               acl: Clase;
               acls: Record<string, { assigned: Clase; effective: Clase }>;
           };
@@ -55,13 +58,13 @@
         octal: string;
         text: string;
     } {
-        let text: string = "";
-        let octal: string = "";
+        let text = "";
+        let octal = "";
 
         for (const v of Object.values(principio)) {
-            text += v[0] == true ? "r" : "-";
-            text += v[1] == true ? "w" : "-";
-            text += v[2] == true ? "x" : "-";
+            text += v[0] ? "r" : "-";
+            text += v[1] ? "w" : "-";
+            text += v[2] ? "x" : "-";
 
             const rSum = v[0] ? 4 : 0;
             const wSum = v[1] ? 2 : 0;
@@ -73,21 +76,21 @@
         return { octal, text };
     }
 
-    function method(params: ParameterValueObject) {
+    function method(parameters: ParameterValueObject) {
         const clases: Clases = {
             users: [false, false, false],
             group: [false, false, false],
             other: [false, false, false],
         };
 
-        for (const [k, v] of Object.entries(params as typeof values) as [
+        for (const [k, v] of Object.entries(parameters as typeof values) as [
             keyof typeof values,
             boolean,
         ][]) {
-            const permIdx = k.charAt(5) == "R" ? 0 : k.charAt(5) == "W" ? 1 : 2;
+            const permIndex = k.charAt(5) == "R" ? 0 : k.charAt(5) == "W" ? 1 : 2;
             const key = k.slice(0, 5) as keyof Clases;
 
-            clases[key][permIdx] = v;
+            clases[key][permIndex] = v;
         }
 
         const { users, group, other } = clases;
@@ -192,7 +195,7 @@
     }}
 >
     {#snippet result()}
-        {#if res != null}
+        {#if res != undefined}
             <h1>Los permisos de este principio son <b>{res.octal}</b>.</h1>
             <p>
                 En formato largo, <b>{res.text}</b>.

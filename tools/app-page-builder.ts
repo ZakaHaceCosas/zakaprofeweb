@@ -1,11 +1,11 @@
 import { readFileSync } from "node:fs";
 
-console.log(Bun.color("blue", "ansi"), "===> Ensamblador de páginas para applets", "\x1b[0m");
+console.log(Bun.color("blue", "ansi"), "===> Ensamblador de páginas para applets", "\u{1B}[0m");
 
 for (const app of ["profe", "teka"]) {
     const glob = new Bun.Glob(`apps/${app}/src/routes/apps/**`);
 
-    const asignaturas: Set<string> = new Set();
+    const asignaturas = new Set<string>();
     const apps: {
         appName: string;
         icon: string;
@@ -16,16 +16,14 @@ for (const app of ["profe", "teka"]) {
 
     for (const _ of glob.scanSync()) {
         const path = _.replaceAll("\\", "/").replaceAll(`apps/${app}/src/routes/apps/`, "");
-        if (!path.includes("/")) continue;
-        if (path.includes(".server.")) continue;
-        if (path.includes("+")) continue;
-        const cnt = readFileSync(_, { encoding: "utf-8" });
+        if (!path.includes("/") || path.includes(".server.") || path.includes("+")) continue;
+        const cnt = readFileSync(_, { encoding: "utf8" });
         const lines = cnt.split("\n");
         const icon = lines
             .slice(lines.findIndex((l) => l.includes("-->")) + 1)
             .join("\n")
             .trim();
-        const appName = path.split("/")[0].trim();
+        const appName = path.split("/", 1)[0].trim();
         const asignatura = lines
             .find((l) => l.startsWith("asi:"))!
             .replace("asi:", "")
@@ -49,9 +47,9 @@ for (const app of ["profe", "teka"]) {
     }
 
     const file = Bun.file(`apps/${app}/src/routes/apps/+page.svelte`);
-    const prevContent = await file.text();
-    const split = prevContent.split("\n");
-    const idx = split.findIndex((l) => l == "<!--apps-->");
+    const previousContent = await file.text();
+    const split = previousContent.split("\n");
+    const index = split.findIndex((l) => l == "<!--apps-->");
 
     let code = ``;
 
@@ -71,13 +69,13 @@ for (const app of ["profe", "teka"]) {
             .join("\n")}</div>`;
     });
 
-    await file.write([split.slice(0, idx + 1).join("\n"), code].join("\n"));
+    await file.write([split.slice(0, index + 1).join("\n"), code].join("\n"));
 }
 
-await Bun.$`bun prettier --w .`.then(() =>
+await Bun.$`bun prettier --w .`.then(() => {
     console.log(
         Bun.color("lightgreen", "ansi"),
         "¡OK! Ensamblador de páginas para applets",
-        "\x1b[0m"
-    )
-);
+        "\u{1B}[0m"
+    );
+});

@@ -32,9 +32,32 @@
 <!--ESTO SE INYECTA MEDIANTE UN SCRIPT, NO HACE FALTA TOCAR A MANO-->
 <!--#CHG-->
 <h2>
-    <span class="bg-(--accent) px-2 text-black!">4.1.0 (23/05/2026)</span>
+    <span class="bg-(--accent) px-2 text-black!">4.1.1 (07/11/2026)</span>
     <span class="text-sm! font-bold!">Versión actual / más reciente</span>
 </h2>
+<br />
+<p><strong>&gt; Actualizaciones visibles para el usuario</strong></p>
+<ul>
+    <li>
+        <code class="text-(--accent)!">[General]</code> Quitada la opción de reportar errores por formulario
+        directo («comentarios»). Daba guerra para que nadie lo use.
+    </li>
+</ul>
+<br />
+<p><strong>&gt; Actualizaciones internas (desarrollo)</strong></p>
+<br />
+<ul>
+    <li>
+        <code class="text-(--accent)!">[Ingeniería]</code> Solucionados varios problemas estúpidos que
+        me han impedido recompilar la web durante bastante tiempo.
+    </li>
+    <li>
+        <code class="text-(--accent)!">[Ingeniería]</code> Migrada la infraestructura de Vercel a Cloudflare,
+        lo cual acarrea mejoras.
+    </li>
+</ul>
+<hr />
+<h2>4.1.0 (23/05/2026)</h2>
 <br />
 <p><strong>&gt; Actualizaciones visibles para el usuario</strong></p>
 <br />

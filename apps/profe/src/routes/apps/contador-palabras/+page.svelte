@@ -1,10 +1,10 @@
 <script lang="ts">
     import { normalize } from "@zhc.js/string-utils";
-    import Textarea from "@zpw/ui/Textarea";
-    import Button from "@zpw/ui/Button";
+    import Textarea from "@zpw/ui/Textarea.svelte";
+    import Button from "@zpw/ui/Button.svelte";
     import { onMount } from "svelte";
 
-    let text = "";
+    let text = $state("");
     function share() {
         navigator.clipboard.writeText(
             `https://profe.zhc.es/apps/contador-palabras?txt=${encodeURIComponent(btoa(text))}`
@@ -12,13 +12,13 @@
     }
 
     onMount(() => {
-        if (!window.location.search) return;
+        if (!location.search) return;
 
-        const params = new URLSearchParams(window.location.search);
-        const val = params.get("txt") ?? "";
+        const parameters = new URLSearchParams(location.search);
+        const value = parameters.get("txt") ?? "";
 
-        if (val === "") return;
-        text = atob(decodeURIComponent(val));
+        if (value === "") return;
+        text = atob(decodeURIComponent(value));
     });
 </script>
 
@@ -44,8 +44,8 @@
     value={text}
     oninput={(e) => {
         text = e.currentTarget.value;
-        const newParams = `?txt=${encodeURIComponent(btoa(text))}`;
-        history.replaceState(null, "", newParams);
+        const newParameters = `?txt=${encodeURIComponent(btoa(text))}`;
+        history.replaceState(null, "", newParameters);
     }}
     title="Pega o escribe aquí tu texto"
     required

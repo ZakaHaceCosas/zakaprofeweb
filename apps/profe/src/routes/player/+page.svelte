@@ -1,24 +1,24 @@
 <script lang="ts">
-    import { ZPVDs } from "$lib/db";
-    import type { IVideo } from "@zpw/types/types";
-    import Player from "@zpw/ui/Player";
+    import { ZPVDs } from "#lib/db.ts";
+    import type { IVideo } from "@zpw/ui/utils.ts";
+    import Player from "@zpw/ui/Player.svelte";
     import { onMount } from "svelte";
 
-    let loading = $state(true);
+    let isLoading = $state(true);
     let video = $state<IVideo | null>(null);
     onMount(() => {
-        const id: string = new URLSearchParams(window.location.search).get("v") ?? "";
+        const id: string = new URLSearchParams(location.search).get("v") ?? "";
         if (id == "") {
-            loading = false;
+            isLoading = false;
             return;
         }
         const v = ZPVDs.find((v) => v.id == id);
         if (!v) {
-            loading = false;
+            isLoading = false;
             return;
         }
         video = { ...v, id };
-        loading = false;
+        isLoading = false;
     });
 </script>
 
@@ -26,7 +26,7 @@
     <title>{video?.title ?? "Cargando…"}</title>
 </svelte:head>
 
-{#if loading}
+{#if isLoading}
     <h1>Cargando ZPW-Player…</h1>
 {:else if !video}
     <h1>No se ha detectado un video.</h1>

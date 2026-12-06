@@ -2,13 +2,13 @@
     import Chart from "chart.js/auto";
     import { average, isEven, sumArray } from "@zhc.js/number-utils";
     import { validate } from "@zhc.js/string-utils";
-    import { IsParameterATuple, type ParameterValueObject } from "@zpw/types/types";
-    import Core from "@zpw/ui/app/Core";
-    import Table from "@zpw/ui/Table";
-    import { num } from "@zpw/utils";
+    import { IsParameterATuple, type ParameterValueObject } from "@zpw/ui/utils.ts";
+    import Core from "@zpw/ui/app/Core.svelte";
+    import Table from "@zpw/ui/Table.svelte";
+    import { num } from "@zpw/ui/utils.ts";
     import { replaceState } from "$app/navigation";
 
-    type EntradaTablaFrecuencias = {
+    interface EntradaTablaFrecuencias {
         xi: number;
         fi: number;
         Fi: number;
@@ -18,9 +18,9 @@
         perAc: number;
         xiFi: number;
         xi2Fi: number;
-    };
+    }
 
-    type EstudioUnidimensional = {
+    interface EstudioUnidimensional {
         N: number;
         moda: number;
         median: number;
@@ -30,12 +30,12 @@
         varianza: number;
         dt: number;
         cv: number;
-    };
+    }
 
-    type EstudioCompleto = {
+    interface EstudioCompleto {
         tabla: EntradaTablaFrecuencias[];
         estudio: EstudioUnidimensional;
-    };
+    }
 
     let res = $state<
         | { level: "uni"; x: EstudioCompleto }
@@ -56,34 +56,34 @@
         const tabla: EntradaTablaFrecuencias[] = [];
         const fi = datos.map((v) => v[1]);
         const N = sumArray(fi);
-        const sumXiFi = datos.reduce((acc, [x, f]) => acc + x * f, 0);
+        const sumXiFi = datos.reduce((accumulator, [x, f]) => accumulator + x * f, 0);
         const avg = sumXiFi / N;
-        let accFi = 0;
-        let accHi = 0;
-        let accPer = 0;
+        let accumulatorFi = 0;
+        let accumulatorHi = 0;
+        let accumulatorPer = 0;
         for (const dato of datos) {
-            accFi += dato[1];
-            accHi += dato[1] / N;
-            accPer += (dato[1] / N) * 100;
+            accumulatorFi += dato[1];
+            accumulatorHi += dato[1] / N;
+            accumulatorPer += (dato[1] / N) * 100;
             const hi = dato[1] / N;
             const per = (dato[1] / N) * 100;
             tabla.push({
                 xi: dato[0],
                 fi: dato[1],
-                Fi: accFi,
+                Fi: accumulatorFi,
                 hi,
-                Hi: accHi,
+                Hi: accumulatorHi,
                 per,
-                perAc: accPer,
+                perAc: accumulatorPer,
                 xiFi: dato[0] * dato[1],
                 xi2Fi: Math.pow(dato[0], 2) * dato[1],
             });
         }
 
         const { sumDM, sumVar } = datos.reduce(
-            (acc, [x, f]) => ({
-                sumDM: acc.sumDM + Math.abs(x - avg) * f,
-                sumVar: acc.sumVar + Math.pow(x - avg, 2) * f,
+            (accumulator, [x, f]) => ({
+                sumDM: accumulator.sumDM + Math.abs(x - avg) * f,
+                sumVar: accumulator.sumVar + Math.pow(x - avg, 2) * f,
             }),
             { sumDM: 0, sumVar: 0 }
         );
@@ -91,11 +91,10 @@
         const median = (() => {
             if (isEven(N)) {
                 const n = N / 2;
-                const i = tabla.findIndex((v) => v.Fi >= n);
-                if (tabla[i].Fi === n) {
-                    return average([tabla[i].xi, tabla[i + 1].xi]);
-                }
-                return tabla[i].xi;
+                const index = tabla.findIndex((v) => v.Fi >= n);
+                return tabla[index].Fi === n
+                    ? average([tabla[index].xi, tabla[index + 1].xi])
+                    : tabla[index].xi;
             }
             return tabla.find((v) => v.Fi >= (N + 1) / 2)!.xi;
         })();
@@ -108,8 +107,8 @@
         return { estudio: { N, avg, moda, median, rango, dm, varianza, dt, cv }, tabla };
     }
 
-    function method(params: ParameterValueObject) {
-        const { level, data, dataBi } = params;
+    function method(parameters: ParameterValueObject) {
+        const { level, data, dataBi } = parameters;
         if (!IsParameterATuple(data) || !IsParameterATuple(dataBi))
             throw "Error interno (asignación ilegal), reporta esto por favor.";
         const datos: [number, number][] = data.map((v) => [num(v[0]), num(v[1])]);
@@ -137,10 +136,10 @@
     $effect(() => {
         if (!chart || !res) return;
         console.log("chart element:", chart);
-        const ctx = chart.getContext("2d");
-        console.log("ctx:", ctx);
+        const context = chart.getContext("2d");
+        console.log("ctx:", context);
 
-        new Chart(ctx!, {
+        new Chart(context!, {
             type: "bar",
             options: {
                 font: {
@@ -214,7 +213,7 @@
     }}
 >
     {#snippet result()}
-        {#if res != null}
+        {#if res != undefined}
             {#if res.level == "uni"}
                 <h2>Tabla de frecuencias</h2>
                 <br />
@@ -254,7 +253,7 @@
                                 cv: "Coeficiente de Variación",
                                 median: "Mediana",
                             } satisfies Record<keyof EstudioUnidimensional, string>
-                        )[v[0] as keyof EstudioUnidimensional]!,
+                        )[v[0] as keyof EstudioUnidimensional],
                         v[1],
                     ])}
                 />
@@ -350,7 +349,7 @@
                                         cv: "Coeficiente de Variación",
                                         median: "Mediana",
                                     } satisfies Record<keyof EstudioUnidimensional, string>
-                                )[v[0] as keyof EstudioUnidimensional]!,
+                                )[v[0] as keyof EstudioUnidimensional],
                                 v[1],
                             ])}
                         />
@@ -372,7 +371,7 @@
                                         cv: "Coeficiente de Variación",
                                         median: "Mediana",
                                     } satisfies Record<keyof EstudioUnidimensional, string>
-                                )[v[0] as keyof EstudioUnidimensional]!,
+                                )[v[0] as keyof EstudioUnidimensional],
                                 v[1],
                             ])}
                         />

@@ -3,17 +3,17 @@
 <script lang="ts">
     import { onMount } from "svelte";
     import { sumArray } from "@zhc.js/number-utils";
-    import Button from "@zpw/ui/Button";
-    import Input from "@zpw/ui/Input";
-    import Table from "@zpw/ui/Table";
-    import Checkbox from "@zpw/ui/Checkbox";
-    import { yearSize, num } from "@zpw/utils";
-    import Select from "@zpw/ui/Select";
+    import Button from "@zpw/ui/Button.svelte";
+    import Input from "@zpw/ui/Input.svelte";
+    import Table from "@zpw/ui/Table.svelte";
+    import Checkbox from "@zpw/ui/Checkbox.svelte";
+    import { yearSize, num } from "@zpw/ui/utils.ts";
+    import Select from "@zpw/ui/Select.svelte";
 
     const basesCotContingenciasComunes = {
         0: [
             "Ingenieros y Licenciados. Personal de alta dirección no incluido en el artículo 1.3.c del Estatuto de los Trabajadores",
-            1929.0,
+            1929,
             4909.5,
         ],
         1: ["Ingenieros Técnicos, Peritos y Ayudantes Titulados", 1599.6, 4909.5],
@@ -41,13 +41,21 @@
 
     let devengo: {
         base: string;
-        /** `[cnt, paga]`*/
+        /**
+        `[cnt, paga]`
+        */
         extras: [string, string];
-        /** `[horas extraordinarias de fuerza mayor, las otras]`*/
+        /**
+        `[horas extraordinarias de fuerza mayor, las otras]`
+        */
         hex: [string, string];
-        /** `[años, paga][]` */
+        /**
+        `[años, paga][]`
+        */
         longevidad: [string, string][];
-        /** `[percibido, límite, excluirI.R.P.F][]` */
+        /**
+        `[percibido, límite, excluirI.R.P.F][]`
+        */
         pluses: [string, string, boolean][];
         especie: string;
         grupo_cot: string;
@@ -100,31 +108,31 @@
     } = $state(null);
 
     onMount(() => {
-        const params = new URLSearchParams(window.location.search);
-        const nominaParam = params.get("nomina");
+        const parameters = new URLSearchParams(location.search);
+        const nominaParameter = parameters.get("nomina");
 
-        if (!nominaParam) {
-            history.replaceState(null, "", window.location.pathname);
+        if (!nominaParameter) {
+            history.replaceState(null, "", location.pathname);
             return;
         }
 
         try {
-            devengo = JSON.parse(decodeURIComponent(atob(nominaParam)));
+            devengo = JSON.parse(decodeURIComponent(atob(nominaParameter)));
         } catch (error) {
             console.error(error);
-            history.replaceState(null, "", window.location.pathname);
+            history.replaceState(null, "", location.pathname);
         }
     });
 
     function calculateWage() {
         try {
-            const newParams = `?nomina=${encodeURIComponent(btoa(JSON.stringify(devengo)))}`;
-            history.replaceState(null, "", newParams);
+            const newParameters = `?nomina=${encodeURIComponent(btoa(JSON.stringify(devengo)))}`;
+            history.replaceState(null, "", newParameters);
 
             const base = num(devengo.base);
             const especie = num(devengo.especie);
             const extrasCnt = num(devengo.extras[0]);
-            const extrasVal = num(devengo.extras[1]);
+            const extrasValue = num(devengo.extras[1]);
             const grupoCot = num(devengo.grupo_cot) as 1;
             const t = bcDiaria(grupoCot) ? num(devengo.jornadaDias) : 30;
             const horasAdicionales = num(devengo.hex[1]);
@@ -148,35 +156,35 @@
 
             if (extrasCnt < 2)
                 throw "Por ley te corresponden al menos dos pagas extras. Pusiste menos.";
-            if (extrasVal < base)
+            if (extrasValue < base)
                 throw "Las pagas extras deben ser, al menos, iguales al sueldo base.";
             if (irpf == 0) throw "Tienes que especificar el porcentaje de IRPF a pagar.";
 
             let salarioPeriodo = 0;
 
-            if (bcMensual(grupoCot)) salarioPeriodo = base;
-            else salarioPeriodo = base * t;
+            salarioPeriodo = bcMensual(grupoCot) ? base : base * t;
 
             let sumLongevidad = 0;
 
             const anos = num(devengo.anos);
-            longevidad.forEach((v) => {
-                for (let i = v[0]; i <= anos; i += v[0]) {
+            for (const v of longevidad) {
+                for (let index = v[0]; index <= anos; index += v[0]) {
                     if (v[0] <= 0) break;
                     sumLongevidad += p(salarioPeriodo, v[1]);
                 }
-            });
+            }
 
             let prorrateoExtras = 0;
 
-            if (extrasCnt > 0 && extrasVal > 0) {
+            if (extrasCnt > 0 && extrasValue > 0) {
                 const totalExtrasAnual =
-                    extrasCnt * (extrasVal + (devengo.sumarProrrataAPagaExtra ? sumLongevidad : 0));
+                    extrasCnt
+                    * (extrasValue + (devengo.sumarProrrataAPagaExtra ? sumLongevidad : 0));
                 prorrateoExtras = totalExtrasAnual / (bcMensual(grupoCot) ? 12 : yearSize());
             }
 
-            const plusesCotizados = sumArray(pluses.filter((v) => v[2] == false).map((v) => v[0]));
-            const plusesNoCotizados = sumArray(pluses.filter((v) => v[2] == true).map((v) => v[0]));
+            const plusesCotizados = sumArray(pluses.filter((v) => !v[2]).map((v) => v[0]));
+            const plusesNoCotizados = sumArray(pluses.filter((v) => v[2]).map((v) => v[0]));
 
             const computable = salarioPeriodo + plusesCotizados;
             const bccc = computable + prorrateoExtras + sumLongevidad;
@@ -203,7 +211,9 @@
                 + horasForzosas
                 + plusesNoCotizados
                 - (devengo.noProrratear ? prorrateoExtras : 0);
-            const totalRobado = Object.values(robo).reduce((prev, curr) => (prev += curr));
+            const totalRobado = Object.values(robo).reduce(
+                (previous, current) => (previous += current)
+            );
 
             resultado = {
                 salarioPeriodo,
@@ -224,8 +234,8 @@
             };
 
             return;
-        } catch (e) {
-            alert("Error: " + e);
+        } catch (error) {
+            alert("Error: " + error);
         }
     }
 
@@ -275,10 +285,10 @@
             if (e.key !== "Enter") return;
             if (e.shiftKey) calculateWage();
         }}
-        options={Object.entries(basesCotContingenciasComunes).map((o, i) => {
+        options={Object.entries(basesCotContingenciasComunes).map((o, index) => {
             return {
-                value: i.toString(),
-                label: `[GRUPO ${i.toString().padStart(2, "0")}, ${bcDiaria(Number(i)) ? "COT. DIARIA" : "COT. AL MES"}] ${o[1][0]}`,
+                value: index.toString(),
+                label: `[GRUPO ${index.toString().padStart(2, "0")}, ${bcDiaria(index) ? "COT. DIARIA" : "COT. AL MES"}] ${o[1][0]}`,
             };
         })}
         required={false}
@@ -299,7 +309,7 @@
                 if (e.key !== "Enter") return;
                 if (e.shiftKey) calculateWage();
                 else {
-                    document.getElementById("irpf_i")!.focus();
+                    document.querySelector("#irpf_i")!.focus();
                 }
             }}
         />
@@ -321,7 +331,7 @@
             if (e.key !== "Enter") return;
             if (e.shiftKey) calculateWage();
             else {
-                document.getElementById("sal_base")!.focus();
+                document.querySelector("#sal_base")!.focus();
             }
         }}
     />
@@ -337,7 +347,7 @@
         if (e.key !== "Enter") return;
         if (e.shiftKey) calculateWage();
         else {
-            document.getElementById("sal_base")?.focus();
+            document.querySelector("#sal_base")?.focus();
         }
     }}>¿Es un contrato temporal/de duración definida?</Checkbox
 >
@@ -361,7 +371,7 @@
             if (e.key !== "Enter") return;
             if (e.shiftKey) calculateWage();
             else {
-                document.getElementById("hex_1")!.focus();
+                document.querySelector("#hex_1")!.focus();
             }
         }}
     />
@@ -384,7 +394,7 @@
             if (e.key !== "Enter") return;
             if (e.shiftKey) calculateWage();
             else {
-                document.getElementById("hex_2")!.focus();
+                document.querySelector("#hex_2")!.focus();
             }
         }}
     />
@@ -405,7 +415,7 @@
             if (e.key !== "Enter") return;
             if (e.shiftKey) calculateWage();
             else {
-                document.getElementById("sal_especie")!.focus();
+                document.querySelector("#sal_especie")!.focus();
             }
         }}
     />
@@ -429,7 +439,7 @@
             if (e.key !== "Enter") return;
             if (e.shiftKey) calculateWage();
             else {
-                document.getElementById("pagas_extra_cnt")!.focus();
+                document.querySelector("#pagas_extra_cnt")!.focus();
             }
         }}
     />
@@ -450,7 +460,7 @@
             if (e.key !== "Enter") return;
             if (e.shiftKey) calculateWage();
             else {
-                document.getElementById("pagas_extra_val")!.focus();
+                document.querySelector("#pagas_extra_val")!.focus();
             }
         }}
     />
@@ -467,7 +477,7 @@
             if (e.key !== "Enter") return;
             if (e.shiftKey) calculateWage();
             else {
-                document.getElementById("no_pro")!.focus();
+                document.querySelector("#no_pro")!.focus();
             }
         }}
     />
@@ -482,7 +492,7 @@
             if (e.key !== "Enter") return;
             if (e.shiftKey) calculateWage();
             else {
-                document.getElementById("long_t_0")?.focus();
+                document.querySelector("#long_t_0")?.focus();
             }
         }}>¿Excluir prorrata del sueldo bruto?</Checkbox
     >
@@ -549,7 +559,7 @@
                     if (e.key !== "Enter") return;
                     if (e.shiftKey) calculateWage();
                     else {
-                        document.getElementById("sumar_pro_pe")?.focus();
+                        document.querySelector("#sumar_pro_pe")?.focus();
                         /* setTimeout(() => {
                                 document.getElementById(`long_t_${index + 1}`)?.focus();
                             }, 100); */
@@ -581,7 +591,7 @@
         if (e.key !== "Enter") return;
         if (e.shiftKey) calculateWage();
         else {
-            document.getElementById("plus_imp_0")?.focus();
+            document.querySelector("#plus_imp_0")?.focus();
         }
     }}>¿Sumar las prorratas a la paga extra?</Checkbox
 >

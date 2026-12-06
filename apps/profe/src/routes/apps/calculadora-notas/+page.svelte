@@ -1,28 +1,28 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import Button from "@zpw/ui/Button";
-    import Input from "@zpw/ui/Input";
+    import Button from "@zpw/ui/Button.svelte";
+    import Input from "@zpw/ui/Input.svelte";
 
     interface Nota {
         nota: string;
         pondering: string;
     }
 
-    let notas: Nota[] = [{ nota: "", pondering: "" }];
-    let average: number | null = null;
+    let notas: Nota[] = $state([{ nota: "", pondering: "" }]);
+    let average: number | null = $state(null);
 
     onMount(() => {
-        if (!window.location.search) return;
+        if (!location.search) return;
 
-        const params = new URLSearchParams(window.location.search);
-        let modified = false;
-        for (const value of params.values()) {
-            const [nota, ponder] = value.split(",").map((i) => parseFloat(i));
+        const parameters = new URLSearchParams(location.search);
+        let isModified = false;
+        for (const value of parameters.values()) {
+            const [nota, ponder] = value.split(",").map((index) => Number.parseFloat(index));
 
-            if (isNaN(nota) || isNaN(ponder)) continue;
+            if (Number.isNaN(nota) || Number.isNaN(ponder)) continue;
 
-            if (!modified) {
-                modified = true;
+            if (!isModified) {
+                isModified = true;
                 notas = [];
             }
             notas.push({ nota: nota.toString(), pondering: ponder.toString() });
@@ -47,31 +47,36 @@
     }
 
     // todas 100 o todas iguales
-    $: isPonderingOne =
-        (notas.every((n) => parseFloat(n.pondering) === 100)
-            || notas.every((n) => parseFloat(n.pondering) === parseFloat(notas[0].pondering)))
-        && notas.length > 1;
+    const isPonderingOne = $derived(
+        (notas.every((n) => Number.parseFloat(n.pondering) === 100)
+            || notas.every(
+                (n) => Number.parseFloat(n.pondering) === Number.parseFloat(notas[0].pondering)
+            ))
+            && notas.length > 1
+    );
 
     function calculateAverage() {
-        if (notas.every((n) => parseFloat(n.pondering) === 100)) {
-            average = notas.reduce((a, n) => a + parseFloat(n.nota), 0) / notas.length;
+        if (notas.every((n) => Number.parseFloat(n.pondering) === 100)) {
+            average = notas.reduce((a, n) => a + Number.parseFloat(n.nota), 0) / notas.length;
             return;
         }
 
         let sumaNotas = 0;
         let sumaPonderaciones = 0;
 
-        notas.forEach((n) => {
-            if (
-                !isNaN(parseFloat(n.nota))
-                && !isNaN(parseFloat(n.pondering))
-                && parseFloat(n.pondering) >= 0
-            ) {
-                const weight = parseFloat(n.pondering) / 100;
-                sumaNotas += parseFloat(n.nota) * weight;
-                sumaPonderaciones += weight;
+        for (const n of notas) {
+            if (!(
+                !Number.isNaN(Number.parseFloat(n.nota))
+                && !Number.isNaN(Number.parseFloat(n.pondering))
+                && Number.parseFloat(n.pondering) >= 0
+            )) {
+                continue;
             }
-        });
+
+            const weight = Number.parseFloat(n.pondering) / 100;
+            sumaNotas += Number.parseFloat(n.nota) * weight;
+            sumaPonderaciones += weight;
+        }
 
         // sumar floats es una mierda
         if (Math.abs(sumaPonderaciones - 1) > 0.001) {
@@ -84,7 +89,7 @@
 
     function share() {
         navigator.clipboard.writeText(
-            `https://profe.zhc.es/apps/calculadora-notas?${notas.map((v, i) => `${i + 1}=${v.nota},${v.pondering}`).join("&")}`
+            `https://profe.zhc.es/apps/calculadora-notas?${notas.map((v, index) => `${index + 1}=${v.nota},${v.pondering}`).join("&")}`
         );
     }
 </script>
@@ -117,7 +122,9 @@
         <Input
             type="number"
             bind:value={nota.nota}
-            oninput={(e) => handleInputChange(index, "nota", e.currentTarget.value)}
+            oninput={(e) => {
+                handleInputChange(index, "nota", e.currentTarget.value);
+            }}
             title="Introduce aquí la nota"
             required
             id={"nota_" + index}
@@ -136,13 +143,15 @@
         <Input
             tail="w-full flex-1"
             style="background-color: {nota.pondering !== ''
-            && (parseFloat(nota.pondering) <= 0 || parseFloat(nota.pondering) > 100)
+            && (Number.parseFloat(nota.pondering) <= 0 || Number.parseFloat(nota.pondering) > 100)
                 ? '#FFc832'
                 : ''};"
             type="number"
             id={"ponder_" + index}
             bind:value={nota.pondering}
-            oninput={(e) => handleInputChange(index, "pondering", e.currentTarget.value)}
+            oninput={(e) => {
+                handleInputChange(index, "pondering", e.currentTarget.value);
+            }}
             title="Ponderación (0 - 100)"
             required
             onkeydown={(e) => {
@@ -160,7 +169,9 @@
         <Button
             title="Eliminar esta nota"
             tail="md:w-inherit! w-auto!"
-            onclick={() => deleteNota(index)}>Eliminar</Button
+            onclick={() => {
+                deleteNota(index);
+            }}>Eliminar</Button
         >
     </div>
 {/each}
@@ -196,9 +207,9 @@
     <p>Media aritmética. Todas las notas valen por igual.</p>
 {/if}
 
-{#if !isPonderingOne && notas.filter((n) => !isNaN(parseFloat(n.pondering))).length != 0 && notas
-        .filter((n) => !isNaN(parseFloat(n.pondering)))
-        .reduce((a, b) => a + parseFloat(b.pondering), 0) !== 100}
+{#if !isPonderingOne && notas.filter((n) => !Number.isNaN(Number.parseFloat(n.pondering))).length > 0 && notas
+        .filter((n) => !Number.isNaN(Number.parseFloat(n.pondering)))
+        .reduce((a, b) => a + Number.parseFloat(b.pondering), 0) !== 100}
     <br />
     <p>¡Ojo! El valor podría no ser lógico, mira que las ponderaciones sumen 100 (no lo hacen).</p>
 {/if}

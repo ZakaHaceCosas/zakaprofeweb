@@ -1,5 +1,5 @@
-import { writeFileSync } from "fs";
-import { execSync } from "child_process";
+import { writeFileSync } from "node:fs";
+import { execSync } from "node:child_process";
 
 console.log(Bun.color("blue", "ansi"), "===> Sitemap.XML", Bun.color("white", "ansi"));
 
@@ -8,12 +8,16 @@ const domains: Record<string, string> = {
     teka: "https://teka.zhc.es",
 };
 
-async function main(app: "profe" | "teka") {
+async function main(app: "profe" | "teka"): Promise<void> {
     const _pages: string[] = ["/", "/search", "/changelog", "/bugs", "/apps"];
     const base = domains[app];
     const glob = new Bun.Glob(`apps/${app}/src/routes/apps/**/+page.svelte`);
     for await (const file of glob.scan(".")) {
-        const a = file.replaceAll("\\", "/").split("/apps/")[1].trim().replace("/+page.svelte", "");
+        const a = file
+            .replaceAll("\\", "/")
+            .split("/apps/", 2)[1]
+            .trim()
+            .replace("/+page.svelte", "");
         if (a == "+page.svelte") continue;
         _pages.push("/apps/" + a);
     }
@@ -21,10 +25,10 @@ async function main(app: "profe" | "teka") {
     console.log(_pages.join("\n- "));
 
     const PAGES: [string, string][] = _pages.map((p) => {
-        const cmd = `git log -1 --format=%cs -- src/routes${p === "/" ? "" : p}/+page.svelte`;
-        const out = execSync(cmd);
-        console.log(cmd);
-        return [p, out.toString("utf-8")];
+        const command = `git log -1 --format=%cs -- src/routes${p === "/" ? "" : p}/+page.svelte`;
+        const out = execSync(command);
+        console.log(command);
+        return [p, out.toString("utf8")];
     });
 
     const body = `<?xml version="1.0" encoding="UTF-8"?>
@@ -44,4 +48,4 @@ ${PAGES.map(
 await main("profe");
 await main("teka");
 
-console.log(Bun.color("lightgreen", "ansi"), "¡OK! Sitemap.XML", "\x1b[0m");
+console.log(Bun.color("lightgreen", "ansi"), "¡OK! Sitemap.XML", "\u{1B}[0m");

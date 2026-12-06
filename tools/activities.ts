@@ -1,4 +1,4 @@
-import type { PlayerStep } from "@zpw/types/types";
+import type { PlayerStep } from "@zpw/shared/types";
 
 const stuff: Record<string, PlayerStep[]> = {
     lkDUdY2tO6g: [
@@ -133,10 +133,10 @@ const stuff: Record<string, PlayerStep[]> = {
                     label: "Sumatorio de xi entre n.",
                     correct: false,
                     explanation:
-                        "Casi, pero falta algo. Es el sumatorio de xi·fi dividido entre n, no solo xi.",
+                        "Casi, pero falta algo. Es el sumatorio de xi*fi dividido entre n, no solo xi.",
                 },
                 {
-                    label: "Sumatorio de xi·fi dividido entre n.",
+                    label: "Sumatorio de xi*fi dividido entre n.",
                     correct: true,
                     explanation:
                         "Exacto. Multiplicas cada valor por su frecuencia absoluta, sumas todo y divides entre el total de datos.",

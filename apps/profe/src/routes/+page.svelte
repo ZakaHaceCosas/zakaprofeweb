@@ -1,6 +1,6 @@
 <script lang="ts">
-    import { ZPVDs } from "$lib/db";
-    import Home from "@zpw/ui/global/Home";
+    import { ZPVDs } from "#lib/db";
+    import Home from "@zpw/ui/global/Home.svelte";
 </script>
 
 <Home

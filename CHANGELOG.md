@@ -2,11 +2,16 @@
 
 # ZakaProfe WEB · Registro de cambios
 
-## 4.1.1 (Sin lanzar)
+## 4.1.1 (07/11/2026)
 
 **Actualizaciones visibles para el usuario**
 
 - [General] Quitada la opción de reportar errores por formulario directo («comentarios»). Daba guerra para que nadie lo use.
+
+**Actualizaciones internas (desarrollo)**
+
+- [Ingeniería] Solucionados varios problemas estúpidos que me han impedido recompilar la web durante bastante tiempo.
+- [Ingeniería] Migrada la infraestructura de Vercel a Cloudflare, lo cual acarrea mejoras.
 
 ## 4.1.0 (23/05/2026)
 
